@@ -56,6 +56,7 @@
             card.querySelector('h3').textContent = event.title;
             card.querySelector('.events-entry-summary').textContent = event.summary;
             card.querySelector('.events-entry-meta').textContent = [dateTime.format(date), formats[event.format], event.location].filter(Boolean).join(' · ');
+            card.querySelector('.events-entry-meta').append(' · ' + (event.attendeeCount || 0) + ' registered');
             cards.append(card);
         }
         list.replaceChildren(cards);
@@ -115,9 +116,58 @@
             registration.href = event.registrationUrl;
             registration.hidden = false;
         }
+        renderAttendance(event);
         byId('eventDetailStatus').hidden = true;
         byId('eventArticle').hidden = false;
     }
+
+    function renderAttendance(event) {
+        const attendees = event.attendees || [];
+        const joined = attendees.some(person => person._id === window.API.getUser()?._id);
+        const ended = eventStatus(event, Date.now()) === 'past';
+        const full = event.capacity != null && attendees.length >= event.capacity;
+        const button = byId('joinEvent');
+        button.disabled = joined || ended || full;
+        button.textContent = joined ? 'Registered' : ended ? 'Registration closed' : full ? 'Event full'
+            : window.API.isAuthenticated() ? 'Join event' : 'Sign in to join';
+        byId('participantCount').textContent = event.capacity ? attendees.length + ' / ' + event.capacity : attendees.length;
+        byId('eventAttendees').replaceChildren(...attendees.map(person => {
+            const entry = document.createElement('li');
+            entry.textContent = person.username || 'Member';
+            return entry;
+        }));
+        byId('attendanceMessage').textContent = attendees.length ? '' : 'No participants yet.';
+    }
+
+    byId('joinEvent').addEventListener('click', async () => {
+        if (!window.API.isAuthenticated()) {
+            window.location.assign('login.html');
+            return;
+        }
+        byId('joinEvent').disabled = true;
+        try {
+            const result = await api.register(eventId);
+            selectedEvent.attendees = result.data.attendees;
+            renderAttendance(selectedEvent);
+            byId('attendanceMessage').textContent = 'You are registered.';
+        } catch (error) {
+            byId('joinEvent').disabled = false;
+            byId('attendanceMessage').textContent = error.message;
+        }
+    });
+
+    byId('deleteEvent').addEventListener('click', async () => {
+        if (!window.confirm('Delete "' + selectedEvent.title + '" and its registration list?')) return;
+        byId('deleteEvent').disabled = true;
+        try {
+            await api.remove(eventId);
+            window.location.assign('events.html');
+        } catch (error) {
+            byId('deleteEvent').disabled = false;
+            byId('eventDetailStatus').textContent = error.message;
+            byId('eventDetailStatus').hidden = false;
+        }
+    });
 
     function localDateInput(value) {
         const date = new Date(value);
@@ -187,7 +237,10 @@
         byId('eventDetails').hidden = false;
         api.get(eventId).then(result => {
             renderArticle(result.data);
-            permissions.then(canManage => { byId('editEvent').hidden = !canManage; });
+            permissions.then(canManage => {
+                byId('editEvent').hidden = !canManage;
+                byId('deleteEvent').hidden = !canManage;
+            });
         }).catch(error => { byId('eventDetailStatus').textContent = error.message; });
     } else {
         permissions.then(canManage => { byId('createEvent').hidden = !canManage; });

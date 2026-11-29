@@ -60,7 +60,10 @@
         <div id="eventDetails" hidden>
             <div class="events-detail-nav">
                 <a href="events.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> All events</a>
-                <button type="button" class="events-button" id="editEvent" hidden>Edit event</button>
+                <div>
+                    <button type="button" class="events-button" id="editEvent" hidden>Edit event</button>
+                    <button type="button" class="events-button events-delete" id="deleteEvent" hidden>Delete event</button>
+                </div>
             </div>
             <p class="events-state" id="eventDetailStatus" role="status">Loading event…</p>
             <article class="events-article" id="eventArticle" hidden>
@@ -78,9 +81,17 @@
                     <aside class="events-facts" aria-labelledby="eventFactsTitle">
                         <h2 id="eventFactsTitle">Event details</h2>
                         <dl id="eventFacts"></dl>
-                        <a class="events-button events-primary" id="eventRegistration" target="_blank" rel="noopener noreferrer" hidden>Register <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                        <a class="events-button" id="eventRegistration" target="_blank" rel="noopener noreferrer" hidden>Organizer registration page <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
                     </aside>
                 </div>
+                <section class="event-attendance" aria-labelledby="attendeeHeading">
+                    <div class="event-attendance-head">
+                        <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
+                        <button class="events-button events-primary" id="joinEvent" type="button">Join event</button>
+                    </div>
+                    <ul id="eventAttendees"></ul>
+                    <p id="attendanceMessage" role="status"></p>
+                </section>
             </article>
         </div>
     </main>

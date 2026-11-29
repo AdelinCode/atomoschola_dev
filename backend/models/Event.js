@@ -16,6 +16,7 @@ const eventSchema = new mongoose.Schema({
   capacity: { type: Number, min: 1, max: 100000 },
   coverUrl: { type: String, maxlength: 2048 },
   registrationUrl: { type: String, maxlength: 2048 },
+  attendees: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
 

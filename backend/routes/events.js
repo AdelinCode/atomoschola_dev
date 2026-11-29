@@ -54,6 +54,10 @@ router.get('/permissions', protect, (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const events = await Event.find().select('-article -createdBy').sort({ startsAt: 1, _id: 1 }).lean();
+    for (const event of events) {
+      event.attendeeCount = event.attendees?.length || 0;
+      delete event.attendees;
+    }
     res.json({ success: true, data: events });
   } catch (error) {
     console.error('Error loading events:', error);
@@ -64,7 +68,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
   try {
-    const event = await Event.findById(req.params.id).select('-createdBy').lean();
+    const event = await Event.findById(req.params.id).select('-createdBy').populate('attendees', 'username').lean();
     if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
     res.json({ success: true, data: event });
   } catch (error) {
@@ -98,5 +102,33 @@ async function saveEvent(req, res) {
 
 router.post('/', protect, requireEventManager, saveEvent);
 router.put('/:id', protect, requireEventManager, saveEvent);
+
+router.put('/:id/registration', protect, async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
+  try {
+    const event = await Event.findOneAndUpdate({
+      _id: req.params.id, endsAt: { $gt: new Date() },
+      $or: [
+        { attendees: req.user._id }, { capacity: null },
+        { $expr: { $lt: [{ $size: { $ifNull: ['$attendees', []] } }, '$capacity'] } }
+      ]
+    }, { $addToSet: { attendees: req.user._id } }, { new: true })
+      .select('attendees').populate('attendees', 'username').lean();
+    if (!event) return res.status(409).json({ success: false, message: 'Registration is no longer available.' });
+    res.json({ success: true, data: event });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not register for the event.' });
+  }
+});
+
+router.delete('/:id', protect, requireEventManager, async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
+  try {
+    if (!await Event.findByIdAndDelete(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not delete the event.' });
+  }
+});
 
 export default router;

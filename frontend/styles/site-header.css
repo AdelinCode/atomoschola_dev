@@ -29,12 +29,35 @@
 }
 
 .atomo-site-header .header-content .logo a {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.15;
     font-family: 'Fraunces', Georgia, serif;
     color: var(--nav-ink);
     letter-spacing: -.025em;
 }
 
-.atomo-site-header .header-content .logo a img { border-radius: 6px; }
+.atomo-site-header .header-content .logo a img { display: block; flex: none; border-radius: 6px; }
+
+.atomo-site-header .nav-menu :is(.account-btn, .nav-item) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 7px;
+    line-height: 1.2;
+}
+
+.atomo-site-header .nav-menu :is(.account-btn, .nav-item) > i {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    height: 1.2em;
+    line-height: 1;
+    margin-inline: 0;
+}
+
+.atomo-site-header .nav-menu #accountBtn > .fa-user-circle { font-size: 18px; }
 
 .atomo-site-header .header-content .search-bar {
     flex: 1 1 340px;

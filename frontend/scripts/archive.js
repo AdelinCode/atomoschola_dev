@@ -295,12 +295,12 @@
             </div>` : '';
 
         return `
-        <div class="problem-card${problem.isOlympiad ? ' is-olympiad' : ''}" data-id="${problem._id}" onclick="archiveOpenProblem('${problem._id}')" style="cursor:pointer;">
+        <div class="problem-card${problem.isOlympiad ? ' is-olympiad' : ''}" data-id="${problem._id}" >
             <div class="problem-card-top">
                 <div class="problem-card-badges">${badges}</div>
                 ${staffActions}
             </div>
-            <h3 class="problem-card-title">${escHtml(problem.title)}</h3>
+            <h3 class="problem-card-title"><a href="problem.html?id=${encodeURIComponent(problem._id)}">${escHtml(problem.title)}</a></h3>
             ${problem.description ? `<p class="problem-card-desc">${escHtml(problem.description)}</p>` : ''}
             ${metaItems.length ? `<div class="problem-card-meta">${metaItems.join('')}</div>` : ''}
             <div class="problem-card-footer">
@@ -311,9 +311,6 @@
     }
 
     // ── Edit / Delete (staff) ─────────────────────────────────────
-    window.archiveOpenProblem = function (id) {
-        window.location.href = `problem.html?id=${id}`;
-    };
 
     window.archiveEditProblem = function (id) {
         const problem = allProblems.find(p => p._id === id);

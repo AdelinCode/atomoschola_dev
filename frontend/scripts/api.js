@@ -196,6 +196,8 @@ window.API = {
     list: () => apiRequest('/events'),
     get: id => apiRequest(`/events/${encodeURIComponent(id)}`),
     permissions: () => apiRequest('/events/permissions'),
+    register: id => apiRequest('/events/' + encodeURIComponent(id) + '/registration', { method: 'PUT' }),
+    remove: id => apiRequest('/events/' + encodeURIComponent(id), { method: 'DELETE' }),
     save: (data, id) => apiRequest(id ? `/events/${encodeURIComponent(id)}` : '/events', {
       method: id ? 'PUT' : 'POST',
       body: JSON.stringify(data)

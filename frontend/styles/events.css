@@ -219,3 +219,19 @@
     .events-entry { grid-template-columns: auto minmax(0, 1fr); }
     .events-hero { grid-template-columns: 1fr; }
 }
+
+.event-attendance {
+    margin: 0 clamp(16px, 4vw, 40px) clamp(16px, 4vw, 40px);
+    padding: clamp(16px, 3vw, 26px);
+    border: 1px solid var(--event-line);
+    border-radius: 12px;
+    background: var(--event-soft);
+}
+.event-attendance-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.event-attendance h2 { font: 650 1.5rem/1.2 Georgia, serif; }
+#participantCount { color: var(--event-accent); font: 600 .95rem system-ui, sans-serif; }
+#eventAttendees { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+#eventAttendees:not(:empty), #attendanceMessage:not(:empty) { margin-top: 16px; }
+#eventAttendees li { padding: 5px 12px; background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 18px; overflow-wrap: anywhere; }
+.event-attendance button:disabled { background: var(--event-paper); color: var(--event-muted); border-color: var(--event-line); cursor: default; }
+.events-button.events-delete { color: var(--event-error); }

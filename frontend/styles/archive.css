@@ -2,34 +2,53 @@
    ARCHIVE PAGE
    ============================================ */
 
+.archive-page { background: #f9f8f4; }
+.dark-mode .archive-page { background: #15181c; }
+.archive-page :is(.main-content, .archive-modal-overlay) {
+    --bg-primary: #f9f8f4;
+    --bg-secondary: #fff;
+    --bg-tertiary: #e7f3f6;
+    --text-primary: #192439;
+    --text-secondary: #4f5e73;
+    --text-muted: #556477;
+    --border-primary: #d6deea;
+    --accent-primary: var(--stem-ink);
+    --accent-hover: var(--stem-ink);
+}
+.dark-mode .archive-page :is(.main-content, .archive-modal-overlay) {
+    color-scheme: dark;
+    --bg-primary: #15181c;
+    --bg-secondary: #1b2330;
+    --bg-tertiary: #172e38;
+    --text-primary: #edf1f8;
+    --text-secondary: #b4bfd0;
+    --text-muted: #a9b6c8;
+    --border-primary: #374356;
+}
 .archive-header {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 32px;
     flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: clamp(20px, 3vw, 36px);
+    padding: clamp(20px, 4vw, 46px);
+    border-radius: 14px;
+    background: linear-gradient(105deg, #102b37 15%, rgba(16,43,55,.92) 55%, rgba(16,43,55,.75)),
+        url('../photo_background/math.jpeg') center / cover;
 }
-
+.archive-header-text { flex: 1 1 320px; max-width: 600px; }
 .archive-header-text h1 {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--text-primary);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    font: 650 clamp(2.1rem, 5vw, 3.7rem)/1.05 'Fraunces', Georgia, serif;
+    letter-spacing: -.035em;
+    color: #fff !important;
 }
-
-.archive-header-text h1 i {
-    color: var(--text-secondary);
-    font-size: 24px;
-}
-
-.archive-header-text p {
-    color: var(--text-secondary);
-    font-size: 15px;
-}
+.archive-header-text p { margin: 9px 0 18px; color: #e2edf1 !important; }
+.archive-search .filter-input { min-height: 46px; background: var(--bg-secondary); }
+.archive-header .archive-stat { background: transparent; border: 0; border-left: 1px solid #839ba5; border-radius: 0; }
+.archive-header .archive-stat-num { color: white; }
+.archive-header .archive-stat-label { color: #dce8ec; }
+.archive-header .archive-add-btn { color: #123746; background: #d1edf2; }
 
 .archive-header-actions {
     display: flex;
@@ -94,7 +113,7 @@
 /* Layout */
 .archive-layout {
     display: grid;
-    grid-template-columns: 268px 1fr;
+    grid-template-columns: clamp(220px, 22vw, 265px) minmax(0, 1fr);
     gap: 28px;
     align-items: start;
 }
@@ -519,7 +538,9 @@
 
 /* ── Problem card ─────────────────────────────── */
 .problem-card {
-    background: var(--bg-primary);
+    position: relative;
+    min-width: 0;
+    background: var(--bg-secondary);
     border: 1px solid var(--border-primary);
     border-radius: 12px;
     padding: 18px;
@@ -536,7 +557,7 @@
 }
 
 .problem-card.is-olympiad {
-    border-left: 3px solid #fbbf24;
+    border-top: 3px solid var(--humanities-ink);
 }
 
 /* Staff action buttons on cards */
@@ -638,8 +659,14 @@
 .dark-mode .badge-diff-hard   { background: rgba(249,115,22,0.15); color: #fb923c; border-color: rgba(249,115,22,0.3); }
 .dark-mode .badge-diff-vhard  { background: rgba(239,68,68,0.15);  color: #f87171; border-color: rgba(239,68,68,0.3); }
 
+.problem-card-title a { color: var(--text-primary) !important; text-decoration: none; }
+.problem-card-title a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.problem-card-title a:focus-visible::after { outline: 3px solid var(--accent-primary); }
+.problem-card-staff-actions, .problem-card-footer a { position: relative; z-index: 1; }
 .problem-card-title {
-    font-size: 15px;
+    overflow-wrap: anywhere;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.4;
@@ -971,7 +998,8 @@
 }
 
 @media (max-width: 600px) {
-    .archive-header { flex-direction: column; }
+    .archive-header { flex-direction: column; align-items: stretch; }
+    .archive-header-text { flex: auto; }
     .archive-header-actions { width: 100%; justify-content: space-between; }
     .archive-stats-row { flex: 1; }
     .archive-stat { flex: 1; min-width: 0; padding: 10px; }
