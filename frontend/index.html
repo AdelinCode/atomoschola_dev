@@ -167,6 +167,25 @@
                 </div>
             </section>
 
+            <section class="home-section" id="dailyPick" aria-labelledby="dailyHeading" hidden>
+                <div class="home-section-header">
+                    <div class="home-section-heading"><h2 class="home-section-title" id="dailyHeading">Today&#39;s Picks</h2></div>
+                </div>
+                <div class="daily-grid">
+                    <a class="daily-card daily-problem" id="daily-problem" hidden>
+                        <span class="daily-label"><i class="fas fa-puzzle-piece" aria-hidden="true"></i> Problem of the day</span>
+                        <h3></h3>
+                        <span class="daily-footer"><span class="daily-topic"></span><strong>Open problem <i class="fas fa-arrow-right" aria-hidden="true"></i></strong></span>
+                    </a>
+                    <a class="daily-card daily-lesson" id="daily-lesson" hidden>
+                        <span class="daily-label"><i class="fas fa-book-open" aria-hidden="true"></i> Lesson of the day</span>
+                        <h3></h3>
+                        <span id="dailyCompleted" hidden><i class="fas fa-check" aria-hidden="true"></i> Completed</span>
+                        <span class="daily-footer"><span class="daily-topic"></span><strong>Read lesson <i class="fas fa-arrow-right" aria-hidden="true"></i></strong></span>
+                    </a>
+                </div>
+            </section>
+
             <section class="home-section home-partnership" aria-labelledby="homePartnersTitle">
                 <h2 id="homePartnersTitle" class="home-section-title">Partners</h2>
                 <a href="https://net2077.vercel.app/" target="_blank" rel="noopener noreferrer" class="partnership-link">
@@ -179,7 +198,7 @@
                 <div class="home-cta-block">
                     <div class="home-cta-copy">
                         <h3>Ready to start learning?</h3>
-                        <p>Create a free account and unlock the full library — lessons, problems, discussions and more.</p>
+                        <p>Create a free account to explore lessons, solve problems and join discussions.</p>
                     </div>
                     <div class="home-cta-actions">
                         <a href="register.html" class="cta-btn home-signup-link">
@@ -204,6 +223,7 @@
     <script src="scripts/notifications.js"></script>
     <script src="scripts/theme.js"></script>
     <script src="scripts/main.js"></script>
+    <script src="scripts/daily-pick.js"></script>
     <style>
         @keyframes fadeOut { to { opacity: 0; } }
     </style>

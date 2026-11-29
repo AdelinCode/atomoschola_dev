@@ -16,39 +16,43 @@
     <style>
         /* ── Local palette ── */
         .inbox-page {
-            --ib-bg:       #f5f7fb;
+            --ib-bg:       #f9f8f4;
             --ib-paper:    #fff;
-            --ib-soft:     #eaeff9;
-            --ib-ink:      #1a2033;
-            --ib-muted:    #505878;
-            --ib-line:     #cdd4e8;
-            --ib-accent:   #2d4fa1;
+            --ib-soft:     #edf2fa;
+            --ib-ink:      #192439;
+            --ib-muted:    #4f5e73;
+            --ib-line:     #d6deea;
+            --ib-accent:   #284d8c;
             --ib-btn-ink:  #fff;
-            --ib-green:    #16a34a;
-            --ib-red:      #dc2626;
-            --ib-yellow:   #d97706;
+            --ib-green:    #216341;
+            --ib-red:      #a12638;
+            --ib-yellow:   #985a15;
             background: var(--ib-bg);
             font-family: 'DM Sans', system-ui, sans-serif;
             color: var(--ib-ink);
         }
         .dark-mode .inbox-page {
             color-scheme: dark;
-            --ib-bg:       #141620;
-            --ib-paper:    #1b1f2e;
-            --ib-soft:     #222846;
-            --ib-ink:      #e8ecf8;
-            --ib-muted:    #9aa3c4;
-            --ib-line:     #2f3659;
-            --ib-accent:   #8fa8ef;
-            --ib-btn-ink:  #101428;
-            --ib-green:    #4ade80;
-            --ib-red:      #f87171;
-            --ib-yellow:   #fbbf24;
+            --ib-bg:       #15181c;
+            --ib-paper:    #1b2330;
+            --ib-soft:     #243249;
+            --ib-ink:      #edf1f8;
+            --ib-muted:    #b4bfd0;
+            --ib-line:     #374356;
+            --ib-accent:   #b6cefa;
+            --ib-btn-ink:  #17253b;
+            --ib-green:    #99dbb5;
+            --ib-red:      #ffa1ae;
+            --ib-yellow:   #f4bf74;
         }
 
         /* ── Shell ── */
         .inbox-shell {
-            max-width: 760px;
+            max-width: 1040px;
+            display: grid;
+            grid-template-columns: 180px minmax(0, 1fr);
+            gap: 20px 28px;
+            align-items: start;
             margin: clamp(94px, 11vw, 130px) auto clamp(42px, 7vw, 80px);
             padding-inline: clamp(16px, 4vw, 40px);
         }
@@ -59,11 +63,9 @@
             grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
             gap: 16px;
-            padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 40px);
-            border: 1px solid var(--ib-line);
-            border-radius: 16px;
-            background: linear-gradient(120deg, var(--ib-paper), var(--ib-soft));
-            margin-bottom: 24px;
+            grid-column: 1 / -1;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--ib-line);
         }
         .inbox-hero h1 {
             font: 650 clamp(1.6rem, 4vw, 2.4rem)/1.08 'Fraunces', Georgia, serif;
@@ -72,17 +74,6 @@
             margin-bottom: 6px;
         }
         .inbox-hero p { color: var(--ib-muted); font-size: .9rem; margin: 0; }
-        .inbox-hero-art {
-            display: grid;
-            place-items: center;
-            width: clamp(52px, 10vw, 80px);
-            aspect-ratio: 1;
-            border: 1px solid var(--ib-line);
-            border-radius: 20%;
-            background: var(--ib-paper);
-            color: var(--ib-accent);
-            font-size: clamp(1.3rem, 3vw, 2rem);
-        }
         .inbox-unread-badge {
             display: inline-flex;
             align-items: center;
@@ -98,21 +89,23 @@
 
         /* ── Toolbar ── */
         .inbox-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
+            display: grid;
+            gap: 16px;
+            padding: 12px;
+            border: 1px solid var(--ib-line);
+            border-radius: 12px;
+            background: var(--ib-paper);
         }
-        .inbox-filters {
-            display: flex;
+        .inbox-filters, .inbox-actions {
+            display: grid;
             gap: 4px;
         }
+        .inbox-actions:not(:has(button:not([style*="none"]))) { display: none; }
         .inbox-filter-btn {
-            padding: 6px 14px;
+            padding: 10px 14px;
+            text-align: left;
             border: 1px solid var(--ib-line);
-            border-radius: 999px;
+            border-radius: 8px;
             background: var(--ib-paper);
             color: var(--ib-muted);
             font: inherit;
@@ -127,10 +120,7 @@
             border-color: var(--ib-accent);
             color: var(--ib-btn-ink);
         }
-        .inbox-actions {
-            display: flex;
-            gap: 6px;
-        }
+
         .inbox-action-btn {
             display: inline-flex;
             align-items: center;
@@ -205,7 +195,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
+            color: var(--ib-btn-ink);
             flex-shrink: 0;
             font-size: 15px;
         }
@@ -214,7 +204,7 @@
         .notif-card-icon.yellow { background: var(--ib-yellow); }
         .notif-card-icon.blue   { background: var(--ib-accent); }
 
-        .notif-card-body { flex: 1; min-width: 0; }
+        .notif-card-body { overflow-wrap: anywhere; flex: 1; min-width: 0; }
         .notif-card-title {
             font-weight: 700;
             font-size: .9rem;
@@ -252,8 +242,8 @@
             top: 50%;
             right: 12px;
             transform: translateY(-50%);
-            width: 30px;
-            height: 30px;
+            width: 36px;
+            height: 36px;
             border-radius: 8px;
             border: none;
             background: transparent;
@@ -263,7 +253,7 @@
             align-items: center;
             justify-content: center;
             font-size: .78rem;
-            opacity: 0;
+            opacity: 1;
             transition: opacity .15s, background .15s, color .15s;
         }
         .notif-card:hover .notif-card-delete { opacity: 1; }
@@ -273,7 +263,8 @@
         .inbox-empty {
             text-align: center;
             padding: 60px 20px;
-            border: 1px dashed var(--ib-line);
+            background: var(--ib-paper);
+            border: 1px solid var(--ib-line);
             border-radius: 12px;
             color: var(--ib-muted);
         }
@@ -288,9 +279,13 @@
             font-size: .9rem;
         }
 
-        @media (max-width: 480px) {
-            .inbox-hero { grid-template-columns: 1fr; }
-            .inbox-hero-art { display: none; }
+        .inbox-shell :focus-visible { outline: 2px solid var(--ib-accent); outline-offset: 2px; }
+        @media (max-width: 700px) {
+            .inbox-shell { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .inbox-toolbar { gap: 8px; }
+            .inbox-filters { grid-template-columns: repeat(3, 1fr); }
+            .inbox-filter-btn { text-align: center; }
+            .inbox-actions { display: flex; flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -304,22 +299,19 @@
             <div>
                 <h1>Inbox</h1>
                 <p>Your notifications and updates from the platform.</p>
-                <div class="inbox-unread-badge" id="heroBadge" style="display:none;">
+            </div>
+            <div class="inbox-unread-badge" id="heroBadge" style="display:none;">
                     <i class="fas fa-circle" style="font-size:.5rem;"></i>
                     <span id="heroBadgeCount">0</span> unread
                 </div>
-            </div>
-            <div class="inbox-hero-art" aria-hidden="true">
-                <i class="fas fa-inbox"></i>
-            </div>
         </header>
 
         <!-- Toolbar -->
         <div class="inbox-toolbar">
             <div class="inbox-filters">
-                <button class="inbox-filter-btn active" onclick="setFilter('all', this)">All</button>
-                <button class="inbox-filter-btn" onclick="setFilter('unread', this)">Unread</button>
-                <button class="inbox-filter-btn" onclick="setFilter('read', this)">Read</button>
+                <button class="inbox-filter-btn active" aria-pressed="true" onclick="setFilter('all', this)">All</button>
+                <button class="inbox-filter-btn" aria-pressed="false" onclick="setFilter('unread', this)">Unread</button>
+                <button class="inbox-filter-btn" aria-pressed="false" onclick="setFilter('read', this)">Read</button>
             </div>
             <div class="inbox-actions">
                 <button class="inbox-action-btn" id="markAllBtn" onclick="markAllRead()" style="display:none;">
@@ -500,8 +492,10 @@
 
         function setFilter(f, btn) {
             currentFilter = f;
-            document.querySelectorAll('.inbox-filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('.inbox-filter-btn').forEach(b => {
+                b.classList.toggle('active', b === btn);
+                b.setAttribute('aria-pressed', String(b === btn));
+            });
             render();
         }
 

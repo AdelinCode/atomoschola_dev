@@ -179,7 +179,8 @@ const adminAPI = {
 
 // Stats API
 const statsAPI = {
-  getStats: () => apiRequest('/stats')
+  getStats: () => apiRequest('/stats'),
+  getDailyPick: () => apiRequest('/stats/daily-pick')
 };
 
 // Export API

@@ -4,7 +4,7 @@
     <script>!function(){var t=localStorage.getItem('atomo-schola-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark')document.documentElement.classList.add('dark-mode');}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atomo Schola</title>
+    <title>Create Account | Atomo Schola</title>
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/components.css">
     <link rel="stylesheet" href="styles/theme.css">
@@ -12,18 +12,14 @@
     <link rel="stylesheet" href="styles/search.css">
     <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="styles/site-header.css">
-    <link rel="stylesheet" href="styles/auth.css">
+    <link rel="stylesheet" href="styles/account-access.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">    <script src="scripts/theme.js"></script>
 </head>
-<body class="auth-body">
+<body class="account-access">
     <script src="scripts/site-header.js"></script>
-    <div class="auth-container">
+    <main class="auth-container">
         <div class="auth-card">
             <div class="auth-header">
-                <div class="logo">
-                    <img src="logo.jpeg" alt="Atomo Schola" style="height: 50px;">
-                    <span>Atomo Schola</span>
-                </div>
                 <h1>Create Account</h1>
                 <p>Join our learning community today</p>
             </div>
@@ -43,7 +39,7 @@
                 <div class="form-group">
                     <label for="username">Username (optional)</label>
                     <input type="text" id="username" name="username" placeholder="Leave empty for auto-generated username">
-                    <small style="color: #6c757d;">If left empty, you'll get a random username like user1234</small>
+                    <small>If left empty, you'll get a random username like user1234</small>
                 </div>
                 
                 <div class="form-group">
@@ -54,18 +50,18 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="password">Password *</label>
-                        <div style="position: relative;">
-                            <input type="password" id="password" name="password" required placeholder="Create password" style="padding-right: 45px;">
-                            <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #666; font-size: 18px;">
+                        <div class="password-field">
+                            <input type="password" id="password" name="password" required placeholder="Create password">
+                            <button type="button" aria-label="Show password" aria-pressed="false" onclick="togglePassword('password')">
                                 <i class="fas fa-eye" id="password-toggle-icon"></i>
                             </button>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="confirmPassword">Confirm Password *</label>
-                        <div style="position: relative;">
-                            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm password" style="padding-right: 45px;">
-                            <button type="button" onclick="togglePassword('confirmPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #666; font-size: 18px;">
+                        <div class="password-field">
+                            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm password">
+                            <button type="button" aria-label="Show password" aria-pressed="false" onclick="togglePassword('confirmPassword')">
                                 <i class="fas fa-eye" id="confirmPassword-toggle-icon"></i>
                             </button>
                         </div>
@@ -75,8 +71,7 @@
                 <div class="form-options">
                     <label class="checkbox-label">
                         <input type="checkbox" id="agreeTerms" required>
-                        <span class="checkmark"></span>
-                        I agree to the <a href="terms.html" style="color: #6c757d; text-decoration: underline;">Terms of Use</a> and <a href="privacy.html" style="color: #6c757d; text-decoration: underline;">Privacy Policy</a>
+                        <span>I agree to the <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy Policy</a></span>
                     </label>
                 </div>
                 
@@ -90,7 +85,7 @@
                 <p>Already have an account? <a href="login.html">Sign in here</a></p>
             </div>
         </div>
-    </div>
+    </main>
     
     <script src="scripts/config.js"></script>
     <script src="scripts/api.js"></script>
@@ -101,6 +96,8 @@
         function togglePassword(fieldId) {
             const field = document.getElementById(fieldId);
             const icon = document.getElementById(fieldId + '-toggle-icon');
+            const toggle = icon.closest('button');
+            toggle.setAttribute('aria-pressed', String(field.type === 'password'));
             if (field.type === 'password') {
                 field.type = 'text';
                 icon.classList.remove('fa-eye');

@@ -99,29 +99,25 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 14px;
-            text-transform: uppercase;
-            letter-spacing: .07em;
-            font-size: .85rem;
+            font-size: 1.25rem;
         }
         .requirements-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 24px;
             list-style: none;
-            padding: 0;
             margin: 0;
+            padding: 0;
         }
         .requirements-grid li {
             display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            padding: 11px 14px;
-            border: 1px solid var(--pe-line);
-            border-radius: 8px;
-            background: var(--pe-soft);
-            font-size: .88rem;
+            align-items: baseline;
+            gap: 10px;
+            padding: 10px 0;
+            border-top: 1px solid var(--pe-line);
             color: var(--pe-ink);
-            line-height: 1.4;
+            font-size: .925rem;
+            line-height: 1.45;
         }
         .requirements-grid li i {
             color: var(--pe-accent);
@@ -316,6 +312,7 @@
                 <div class="edit-card-body">
                     <div class="field" id="field-lesson1">
                         <label for="lesson1">Lesson <span class="req">*</span></label>
+                        <input type="search" id="lessonSearch1" aria-label="Search lessons for edit 1" aria-controls="lesson1" placeholder="Search by title or category" disabled>
                         <select id="lesson1" name="lesson1"><option value="">Loading lessons…</option></select>
                         <span class="field-error">Please select a lesson.</span>
                     </div>
@@ -341,6 +338,7 @@
                 <div class="edit-card-body">
                     <div class="field" id="field-lesson2">
                         <label for="lesson2">Lesson <span class="req">*</span></label>
+                        <input type="search" id="lessonSearch2" aria-label="Search lessons for edit 2" aria-controls="lesson2" placeholder="Search by title or category" disabled>
                         <select id="lesson2" name="lesson2"><option value="">Loading lessons…</option></select>
                         <span class="field-error">Please select a lesson.</span>
                     </div>
@@ -366,6 +364,7 @@
                 <div class="edit-card-body">
                     <div class="field" id="field-lesson3">
                         <label for="lesson3">Lesson <span class="req">*</span></label>
+                        <input type="search" id="lessonSearch3" aria-label="Search lessons for edit 3" aria-controls="lesson3" placeholder="Search by title or category" disabled>
                         <select id="lesson3" name="lesson3"><option value="">Loading lessons…</option></select>
                         <span class="field-error">Please select a lesson.</span>
                     </div>
@@ -422,13 +421,24 @@
         function populateLessonSelects(lessons) {
             [1, 2, 3].forEach(n => {
                 const select = document.getElementById(`lesson${n}`);
-                select.innerHTML = '<option value="">Select a lesson</option>';
-                lessons.forEach(lesson => {
-                    const opt = document.createElement('option');
-                    opt.value = lesson._id;
-                    opt.textContent = lesson.title + (lesson.category?.name ? ' — ' + lesson.category.name : '');
-                    select.appendChild(opt);
+                const search = document.getElementById(`lessonSearch${n}`);
+                const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+                const options = lessons.map(lesson => {
+                    const label = lesson.title + (lesson.category?.name ? ' — ' + lesson.category.name : '');
+                    return { option: new Option(label, lesson._id), keywords: normalize(label) };
                 });
+                function filterLessons() {
+                    const query = normalize(search.value);
+                    const selected = select.value;
+                    const matches = options.filter(item => item.keywords.includes(query));
+                    const visible = options.filter(item => item.keywords.includes(query) || item.option.value === selected);
+                    select.replaceChildren(new Option(matches.length ? 'Select a lesson' : 'No matching lessons', ''),
+                        ...visible.map(item => item.option));
+                    select.value = selected;
+                }
+                search.disabled = false;
+                search.addEventListener('input', filterLessons);
+                filterLessons();
             });
         }
 

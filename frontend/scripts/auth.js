@@ -110,36 +110,8 @@ function showMessage(message, type = 'info') {
     messageEl.className = `auth-message auth-message-${type}`;
     messageEl.textContent = message;
     
-    // Style the message
-    messageEl.style.cssText = `
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        font-size: 14px;
-        font-weight: 500;
-        text-align: center;
-        animation: slideIn 0.3s ease;
-    `;
-    
-    // Set colors based on type
-    switch (type) {
-        case 'success':
-            messageEl.style.background = '#d4edda';
-            messageEl.style.color = '#155724';
-            messageEl.style.border = '1px solid #c3e6cb';
-            break;
-        case 'error':
-            messageEl.style.background = '#f8d7da';
-            messageEl.style.color = '#721c24';
-            messageEl.style.border = '1px solid #f5c6cb';
-            break;
-        case 'info':
-            messageEl.style.background = '#d1ecf1';
-            messageEl.style.color = '#0c5460';
-            messageEl.style.border = '1px solid #bee5eb';
-            break;
-    }
-    
+    messageEl.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
     // Insert message at the top of the form
     const form = document.querySelector('.auth-form') || document.querySelector('.demo-accounts');
     if (form) {
@@ -171,19 +143,3 @@ function hideLoading(button) {
         button.textContent = button.dataset.originalText;
     }
 }
-
-// Add CSS animation for message slide-in
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-`;
-document.head.appendChild(style);

@@ -1,0 +1,102 @@
+.account-access {
+    background: #f9f8f4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'DM Sans', system-ui, sans-serif;
+}
+.dark-mode .account-access { background: #15181c; }
+.account-access:has(> .atomo-site-header) { padding-top: 98px; }
+
+.auth-container {
+    --bg-primary: #fff;
+    --text-primary: #192439;
+    --text-secondary: #4f5e73;
+    --border-primary: #d6deea;
+    --accent-primary: #284d8c;
+    --accent-secondary: #203e71;
+    --action-text: #fff;
+    --soft: #edf2fa;
+    --danger: #a12638;
+    --success: #216341;
+    width: min(100%, 34rem);
+    box-sizing: border-box;
+    margin: auto;
+    padding: clamp(20px, 4vw, 52px) 16px;
+    color: var(--text-primary);
+}
+.dark-mode .auth-container {
+    color-scheme: dark;
+    --bg-primary: #1b2330;
+    --text-primary: #edf1f8;
+    --text-secondary: #b4bfd0;
+    --border-primary: #374356;
+    --accent-primary: #b6cefa;
+    --accent-secondary: #cadcfb;
+    --action-text: #17253b;
+    --soft: #243249;
+    --danger: #ffa1ae;
+    --success: #99dbb5;
+}
+.auth-container:has(.register-form) { width: min(100%, 43rem); }
+.auth-card {
+    border: 1px solid var(--border-primary);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-primary);
+    box-shadow: 0 12px 32px rgba(20, 35, 58, .08);
+    --inset: clamp(20px, 4vw, 36px);
+}
+.auth-header {
+    padding: var(--inset);
+    background: var(--soft);
+    border-bottom: 1px solid var(--border-primary);
+}
+.auth-header h1 { font: 600 clamp(2rem, 4vw, 2.75rem)/1.12 Georgia, serif; margin: 0 0 8px; }
+.auth-header p, .auth-footer p { margin: 0; color: var(--text-secondary); }
+.auth-form { padding: var(--inset); display: grid; gap: 18px; }
+.auth-form .form-group { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.auth-form label, .form-options, .auth-footer { font-size: .9rem; }
+.auth-form .form-group input {
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-primary) !important;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+}
+.auth-form input::placeholder { color: var(--text-secondary); opacity: 1; }
+.auth-container :focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.password-field { position: relative; }
+.auth-form .password-field input { padding-right: 48px; }
+.password-field button {
+    position: absolute;
+    inset: 2px 2px 2px auto;
+    width: 42px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.form-options, .checkbox-label { display: flex; align-items: center; gap: 8px; }
+.form-options { justify-content: space-between; flex-wrap: wrap; }
+.checkbox-label input { accent-color: var(--accent-primary); width: 16px; height: 16px; flex: none; }
+.auth-card a { color: var(--accent-primary); text-underline-offset: 3px; }
+.auth-form .btn-primary {
+    padding: 13px;
+    border-radius: 8px;
+    color: var(--action-text) !important;
+    font-weight: 650;
+}
+.auth-footer { text-align: center; border-top: 1px solid var(--border-primary); padding: 16px var(--inset); }
+.auth-message { margin: 20px var(--inset) 0; padding: 12px; background: var(--soft); border-inline-start: 3px solid currentColor; }
+.auth-message-error { color: var(--danger); }
+.auth-message-success { color: var(--success); }
+@media (max-width: 768px) {
+    .account-access:has(> .atomo-site-header) { padding-top: 78px; }
+}
+@media (max-width: 560px) {
+    .form-row { grid-template-columns: 1fr; }
+}
