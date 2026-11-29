@@ -1,3 +1,17 @@
+.category-backdrop {
+    position: fixed;
+    inset: -10px;
+    z-index: -1;
+    pointer-events: none;
+    background-position: center;
+    background-size: cover;
+    filter: blur(4px);
+    opacity: .15;
+}
+
+.theme-steam > .category-backdrop { background-image: url('../photo_background/stem.jpeg'); }
+.theme-humanities > .category-backdrop { background-image: url('../photo_background/humanites..jpeg'); }
+
 /* Category accents shared with the homepage cards. */
 
 body.theme-steam {

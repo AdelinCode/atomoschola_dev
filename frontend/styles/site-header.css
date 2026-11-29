@@ -59,6 +59,12 @@
 
 .atomo-site-header .nav-menu #accountBtn > .fa-user-circle { font-size: 18px; }
 
+html:not(.dark-mode) .atomo-site-header #accountBtn > i,
+html:not(.dark-mode) .atomo-site-header #accountDropdown .nav-profile-link > i,
+html:not(.dark-mode) .mobile-nav-panel .nav-profile-link > i {
+    color: var(--text-secondary) !important;
+}
+
 .atomo-site-header .header-content .search-bar {
     flex: 1 1 340px;
     min-width: 0;
@@ -80,12 +86,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-html:not(.dark-mode) .header.atomo-site-header .nav-menu #accountBtn .fa-user-circle,
-html:not(.dark-mode) .header.atomo-site-header .nav-menu .nav-profile-link .fa-user,
-html:not(.dark-mode) .mobile-nav-panel .nav-profile-link .fa-user {
-    color: #000 !important;
 }
 
 .atomo-site-header .header-content .search-bar input,
