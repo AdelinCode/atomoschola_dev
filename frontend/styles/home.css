@@ -63,7 +63,7 @@
         linear-gradient(115deg,
             color-mix(in srgb, var(--home-surface) 91%, transparent) 30%,
             color-mix(in srgb, var(--home-subtle) 76%, transparent)),
-        url('../photo_background/banner_as.jpeg');
+        url('../photo_background/banner2.png');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;

@@ -818,7 +818,7 @@ body > .main-content {
     gap: clamp(14px, 2vw, 30px);
 }
 .header-content .logo a { color: var(--text-primary); gap: 10px; font-size: 18px; letter-spacing: -.045em; }
-.header-content .logo a img { height: 48px !important; width: 48px; object-fit: cover; border-radius: 14px; }
+.header-content .logo a img { height: 48px !important; width: 48px; object-fit: contain; border-radius: 0; }
 .header-content .search-bar {
     max-width: 340px; min-width: 170px; flex: 0 1 340px; margin: 0 auto 0 clamp(8px, 2vw, 34px);
     border: 1px solid var(--border-primary); border-radius: 999px; background: var(--bg-secondary); padding: 8px 15px;
