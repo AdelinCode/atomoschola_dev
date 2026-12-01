@@ -89,6 +89,7 @@
                         <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
                         <button class="events-button events-primary" id="joinEvent" type="button">Join event</button>
                     </div>
+                    <fieldset id="eventPositions" hidden><legend>Registration positions</legend></fieldset>
                     <ul id="eventAttendees"></ul>
                     <p id="attendanceMessage" role="status"></p>
                 </section>
@@ -111,6 +112,20 @@
         </li>
     </template>
 
+    <template id="positionTemplate">
+        <fieldset class="position-row">
+            <legend>Position</legend>
+            <label>Position name<input data-field="name" maxlength="80" required placeholder="e.g. Contestant"></label>
+            <label>Minimum qualification<select data-field="minimumRole">
+                <option value="user">Any account</option><option value="creator">Creator</option>
+                <option value="editor">Editor</option><option value="translator">Translator</option>
+                <option value="operator">Operator</option><option value="staff">Staff</option><option value="owner">Owner</option>
+            </select></label>
+            <label>Description<input data-field="description" maxlength="280"></label>
+            <label>Capacity (optional)<input data-field="capacity" type="number" min="1" max="100000"></label>
+            <button type="button" class="events-button">Remove position</button>
+        </fieldset>
+    </template>
     <dialog id="eventEditor" class="events-editor" aria-labelledby="eventEditorTitle">
         <div class="events-editor-head">
             <h2 id="eventEditorTitle">New event</h2>
@@ -133,6 +148,11 @@
                 <textarea name="article" rows="8" maxlength="20000" aria-describedby="eventArticleHelp" required></textarea>
                 <small id="eventArticleHelp">Separate paragraphs with a blank line. Start a line with ## followed by a space to add a heading.</small>
             </label>
+            <section class="events-wide position-editor">
+                <h3>Registration positions</h3>
+                <div id="positionRows"></div>
+                <button type="button" class="events-button" id="addPosition">Add registration position</button>
+            </section>
             <p class="events-wide events-form-error" id="eventFormError" role="alert" hidden></p>
             <div class="events-wide events-form-actions">
                 <button type="submit" class="events-button events-primary" id="saveEvent">Publish event</button>

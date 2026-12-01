@@ -3,6 +3,16 @@ import mongoose from 'mongoose';
 export const eventTypes = ['workshop', 'webinar', 'conference', 'competition', 'community'];
 export const eventFormats = ['online', 'in-person', 'hybrid'];
 
+export const eventQualifications = {
+  user: ['user', 'creator', 'editor', 'translator', 'operator', 'staff', 'owner'],
+  creator: ['creator', 'staff', 'owner'],
+  editor: ['editor', 'staff', 'owner'],
+  translator: ['translator', 'staff', 'owner'],
+  operator: ['operator', 'staff', 'owner'],
+  staff: ['staff', 'owner'],
+  owner: ['owner']
+};
+
 const eventSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
   summary: { type: String, required: true, trim: true, maxlength: 280 },
@@ -16,8 +26,15 @@ const eventSchema = new mongoose.Schema({
   capacity: { type: Number, min: 1, max: 100000 },
   coverUrl: { type: String, maxlength: 2048 },
   registrationUrl: { type: String, maxlength: 2048 },
+  positions: [{
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    description: { type: String, trim: true, maxlength: 280 },
+    capacity: { type: Number, min: 1, max: 100000 },
+    minimumRole: { type: String, enum: Object.keys(eventQualifications), default: 'user' }
+  }],
+  registrations: [{ _id: false, user: mongoose.Schema.Types.ObjectId, position: mongoose.Schema.Types.ObjectId, code: String }],
   attendees: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 export default mongoose.model('Event', eventSchema);

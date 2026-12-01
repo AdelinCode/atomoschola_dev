@@ -235,3 +235,24 @@
 #eventAttendees li { padding: 5px 12px; background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 18px; overflow-wrap: anywhere; }
 .event-attendance button:disabled { background: var(--event-paper); color: var(--event-muted); border-color: var(--event-line); cursor: default; }
 .events-button.events-delete { color: var(--event-error); }
+
+.position-row, #eventPositions {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0;
+    padding: 14px;
+    border: 1px solid var(--event-line);
+    border-radius: 9px;
+}
+.position-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+#eventPositions label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    background: var(--event-paper);
+    border-radius: 6px;
+    padding: 10px;
+}
+#eventPositions label small { grid-column: 2; color: var(--event-muted); }
+#eventPositions label:has(:checked) { outline: 2px solid var(--event-accent); }

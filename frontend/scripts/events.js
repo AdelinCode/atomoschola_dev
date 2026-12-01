@@ -127,13 +127,40 @@
         const ended = eventStatus(event, Date.now()) === 'past';
         const full = event.capacity != null && attendees.length >= event.capacity;
         const button = byId('joinEvent');
-        button.disabled = joined || ended || full;
-        button.textContent = joined ? 'Registered' : ended ? 'Registration closed' : full ? 'Event full'
+        const positions = event.positions || [];
+        const choices = byId('eventPositions');
+        choices.querySelectorAll('label').forEach(label => label.remove());
+        choices.hidden = joined || ended || !positions.length;
+        const role = window.API.getUser()?.userType;
+        for (const position of positions) {
+            const count = attendees.filter(person => person.position === position._id).length;
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'eventPosition';
+            input.value = position._id;
+            const qualified = !role || role === 'owner' || role === position.minimumRole || position.minimumRole === 'user'
+                || (role === 'staff' && position.minimumRole !== 'owner');
+            input.disabled = !qualified || (position.capacity != null && count >= position.capacity);
+            const details = [position.description, position.capacity ? count + '/' + position.capacity + ' places taken' : '',
+                position.minimumRole !== 'user' ? 'Minimum role: ' + position.minimumRole : ''].filter(Boolean);
+            const title = document.createElement('strong');
+            title.textContent = position.name;
+            const description = document.createElement('small');
+            description.textContent = details.join(' · ');
+            label.append(input, title, description);
+            choices.append(label);
+        }
+        const available = choices.querySelector('input:not(:disabled)');
+        if (available) available.checked = true;
+        button.disabled = ended || (!joined && (full || (positions.length > 0 && !available)));
+        button.textContent = ended ? 'Registration closed' : joined ? 'Withdraw registration' : full ? 'Event full'
             : window.API.isAuthenticated() ? 'Join event' : 'Sign in to join';
         byId('participantCount').textContent = event.capacity ? attendees.length + ' / ' + event.capacity : attendees.length;
         byId('eventAttendees').replaceChildren(...attendees.map(person => {
             const entry = document.createElement('li');
-            entry.textContent = person.username || 'Member';
+            const position = positions.find(item => item._id === person.position);
+            entry.textContent = [person.username || 'Member', position?.name || 'Participant', person.code].filter(Boolean).join(' · ');
             return entry;
         }));
         byId('attendanceMessage').textContent = attendees.length ? '' : 'No participants yet.';
@@ -146,10 +173,12 @@
         }
         byId('joinEvent').disabled = true;
         try {
-            const result = await api.register(eventId);
-            selectedEvent.attendees = result.data.attendees;
+            const joined = selectedEvent.attendees?.some(person => person._id === window.API.getUser()?._id);
+            if (joined) await api.withdraw(eventId);
+            else await api.register(eventId, byId('eventPositions').querySelector(':checked')?.value);
+            selectedEvent = (await api.get(eventId)).data;
             renderAttendance(selectedEvent);
-            byId('attendanceMessage').textContent = 'You are registered.';
+            byId('attendanceMessage').textContent = joined ? 'Registration withdrawn.' : 'You are registered.';
         } catch (error) {
             byId('joinEvent').disabled = false;
             byId('attendanceMessage').textContent = error.message;
@@ -179,8 +208,21 @@
         fields.location.required = fields.format.value !== 'online';
     }
 
+    function addPosition(position = {}) {
+        const row = byId('positionTemplate').content.firstElementChild.cloneNode(true);
+        if (position._id) row.dataset.id = position._id;
+        for (const input of row.querySelectorAll('[data-field]')) {
+            if (position[input.dataset.field] != null) input.value = position[input.dataset.field];
+        }
+        row.querySelector('button').onclick = () => row.remove();
+        byId('positionRows').append(row);
+    }
+    byId('addPosition').onclick = () => addPosition();
+
     function openEditor(event) {
         form.reset();
+        byId('positionRows').replaceChildren();
+        (event?.positions || []).forEach(addPosition);
         byId('eventFormError').hidden = true;
         byId('eventEditorTitle').textContent = event ? 'Edit event' : 'New event';
         byId('saveEvent').textContent = event ? 'Save changes' : 'Publish event';
@@ -199,6 +241,13 @@
         event.preventDefault();
         if (saving) return;
         const data = Object.fromEntries(new FormData(form));
+        data.positions = Array.from(byId('positionRows').children, row => {
+            const position = {};
+            if (row.dataset.id) position._id = row.dataset.id;
+            for (const input of row.querySelectorAll('[data-field]')) position[input.dataset.field] = input.value;
+            position.capacity = position.capacity ? Number(position.capacity) : null;
+            return position;
+        });
         const errorMessage = byId('eventFormError');
         errorMessage.hidden = true;
         byId('saveEvent').disabled = true;
