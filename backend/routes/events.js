@@ -73,12 +73,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-function roster(event, owner) {
+function roster(event, viewer) {
   const entries = new Map((event.registrations || []).map(r => [String(r.user), r]));
   return (event.attendees || []).map(user => {
     const entry = entries.get(String(user._id));
     const result = { _id: user._id, username: user.username, position: entry?.position || null };
-    if (owner) result.code = entry?.code || createHmac('sha256', process.env.JWT_SECRET)
+    if (viewer && (viewer.userType === 'owner' || user._id.equals(viewer._id))) result.code = entry?.code || createHmac('sha256', process.env.JWT_SECRET)
       .update(event._id + '/' + user._id).digest('hex').slice(0, 12).toUpperCase();
     return result;
   });
@@ -89,7 +89,7 @@ router.get('/:id', (req, res, next) => req.headers.authorization ? protect(req, 
   try {
     const event = await Event.findById(req.params.id).select('-createdBy').populate('attendees', 'username').lean();
     if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
-    event.attendees = roster(event, req.user?.userType === 'owner');
+    event.attendees = roster(event, req.user);
     delete event.registrations;
     res.set('Cache-Control', 'private, no-store').json({ success: true, data: event });
   } catch (error) {

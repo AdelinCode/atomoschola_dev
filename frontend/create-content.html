@@ -13,207 +13,13 @@
     <!-- Quill Rich Text Editor -->
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <!-- KaTeX for Math Formulas -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">    <style>
-        .create-content-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-        
-        .content-type-selector {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-        }
-        
-        .type-buttons {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .type-btn {
-            padding: 20px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: center;
-        }
-        
-        .type-btn:hover {
-            border-color: #007bff;
-            background: #f8f9fa;
-        }
-        
-        .type-btn.active {
-            border-color: #007bff;
-            background: #e7f3ff;
-        }
-        
-        .type-btn i {
-            font-size: 32px;
-            color: #007bff;
-            margin-bottom: 10px;
-        }
-        
-        .content-form {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            display: none;
-        }
-        
-        .content-form.active {
-            display: block;
-        }
-        
-        .form-group {
-            margin-bottom: 25px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-        }
-        
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-        
-        #editor {
-            min-height: 400px;
-            background: white;
-        }
-        
-        .form-actions {
-            display: flex;
-            gap: 15px;
-            justify-content: flex-end;
-            margin-top: 30px;
-        }
-        
-        .btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background: #007bff;
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background: #0056b3;
-        }
-        
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            background: #545b62;
-        }
-        
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-        }
-        
-        .loading.active {
-            display: block;
-        }
-        
-        .template-banner-sm { display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:10px 14px; background:#f0fdf4; border:1px solid #20c997; border-radius:8px; }
-        .template-banner-sm-text { font-size:13px; color:#555; flex:1; }
-        .dark-mode .template-banner-sm { background:#0d2b22; border-color:#20c997; }
-        .dark-mode .template-banner-sm-text { color:#9ca3af; }
-
-        /* Attachments styling */
-        .attachment-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 15px;
-            background: #f8f9fa;
-            border: 1px solid #e9ecef;
-            border-radius: 8px;
-            margin-bottom: 8px;
-        }
-        
-        .attachment-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-        }
-        
-        .attachment-icon {
-            width: 32px;
-            height: 32px;
-            background: #007bff;
-            color: white;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-        }
-        
-        .attachment-details h5 {
-            margin: 0 0 4px 0;
-            font-size: 14px;
-            color: #333;
-        }
-        
-        .attachment-details small {
-            color: #6c757d;
-            font-size: 12px;
-        }
-        
-        .attachment-remove {
-            background: #dc3545;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-        
-        .attachment-remove:hover {
-            background: #c82333;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <link rel="stylesheet" href="styles/create-content.css">
     <link rel="stylesheet" href="styles/search.css">
     <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="styles/site-header.css">
 </head>
-<body>
+<body class="create-page">
     <!-- Header -->
     <script src="scripts/site-header.js"></script>
 
@@ -225,31 +31,31 @@
             <div class="content-type-selector">
                 <h2>What would you like to create?</h2>
                 <div class="type-buttons">
-                    <div class="type-btn" data-type="lesson">
+                    <button type="button" class="type-btn" aria-pressed="false" data-type="lesson">
                         <i class="fas fa-book"></i>
-                        <h3>Lesson</h3>
-                        <p>Create a new lesson</p>
-                    </div>
-                    <div class="type-btn" data-type="subject">
+                        <strong>Lesson</strong>
+                        <small>Create a new lesson</small>
+                    </button>
+                    <button type="button" class="type-btn" aria-pressed="false" data-type="subject">
                         <i class="fas fa-graduation-cap"></i>
-                        <h3>Subject</h3>
-                        <p>Add a new subject</p>
-                    </div>
-                    <div class="type-btn" data-type="domain">
+                        <strong>Subject</strong>
+                        <small>Add a new subject</small>
+                    </button>
+                    <button type="button" class="type-btn" aria-pressed="false" data-type="domain">
                         <i class="fas fa-layer-group"></i>
-                        <h3>Domain</h3>
-                        <p>Add a new domain</p>
-                    </div>
-                    <div class="type-btn" data-type="category">
+                        <strong>Domain</strong>
+                        <small>Add a new domain</small>
+                    </button>
+                    <button type="button" class="type-btn" aria-pressed="false" data-type="category">
                         <i class="fas fa-folder"></i>
-                        <h3>Category</h3>
-                        <p>Add a new category</p>
-                    </div>
-                    <div class="type-btn" id="translationTypeBtn" data-type="translation" style="display:none;">
+                        <strong>Category</strong>
+                        <small>Add a new category</small>
+                    </button>
+                    <button type="button" class="type-btn" aria-pressed="false" id="translationTypeBtn" data-type="translation" style="display:none;">
                         <i class="fas fa-language"></i>
-                        <h3>Translation</h3>
-                        <p>Translate an existing lesson</p>
-                    </div>
+                        <strong>Translation</strong>
+                        <small>Translate an existing lesson</small>
+                    </button>
                 </div>
             </div>
 
@@ -264,7 +70,7 @@
                             <option value="STEAM">STEM</option>
                             <option value="Humanities">Humanities</option>
                         </select>
-                        <small style="color: #6c757d;">Choose whether this subject belongs to STEAM or Humanities</small>
+                        <small>Choose whether this subject belongs to STEAM or Humanities</small>
                     </div>
                     
                     <div class="form-group">
@@ -280,7 +86,7 @@
                     <div class="form-group">
                         <label for="subjectIcon">Icon (Font Awesome class) *</label>
                         <input type="text" id="subjectIcon" required placeholder="fas fa-atom">
-                        <small style="color: #6c757d;">Example: fas fa-atom, fas fa-flask, fas fa-book</small>
+                        <small>Example: fas fa-atom, fas fa-flask, fas fa-book</small>
                     </div>
                     
                     <div class="form-group">
@@ -318,7 +124,7 @@
                         <select id="lessonCategory" required>
                             <option value="">Select Category</option>
                         </select>
-                        <small id="categoryHelp" style="color: #dc3545; display: none; margin-top: 5px;">
+                        <small id="categoryHelp" style="color: var(--create-error); display: none; margin-top: 5px;">
                             <i class="fas fa-exclamation-triangle"></i> 
                             No categories available. Please create a Domain and Category first by selecting the appropriate content type above.
                         </small>
@@ -349,21 +155,21 @@
                     <div class="form-group" id="videoUrlGroup" style="display: none;">
                         <label for="videoUrl">YouTube Video URL *</label>
                         <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=...">
-                        <small style="color: #6c757d;">Paste the full YouTube video URL</small>
+                        <small>Paste the full YouTube video URL</small>
                     </div>
                     
                     <!-- Content editor (for text and presentation) -->
                     <div class="form-group" id="contentEditorGroup">
                         <label for="lessonContent">Content *</label>
                         <div class="template-banner-sm">
-                            <i class="fas fa-file-word" style="color:#20c997; font-size:18px;"></i>
+                            <i class="fas fa-file-word" style="color:var(--accent-primary); font-size:18px;"></i>
                             <span class="template-banner-sm-text">Need a starting point? Use the official lesson template.</span>
-                            <a href="docs_materials/Header.docx" download style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; background:#20c997; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; white-space:nowrap;">
+                            <a href="docs_materials/Header.docx" download>
                                 <i class="fas fa-download"></i> Template .docx
                             </a>
                         </div>
                         <div id="editor"></div>
-                        <small style="color: #6c757d; margin-top: 10px; display: block;">
+                        <small style="margin-top: 10px; display: block;">
                             <i class="fas fa-info-circle"></i> 
                             Use the formula button (?) to insert LaTeX math formulas. Example: \frac{a}{b} or x^2
                         </small>
@@ -399,7 +205,7 @@
                         <div id="attachmentsList" style="margin-bottom: 15px;">
                             <!-- Dynamic attachment items will be added here -->
                         </div>
-                        <div style="display: flex; gap: 10px; align-items: end;">
+                        <div class="attachment-fields">
                             <div style="flex: 1;">
                                 <input type="text" id="attachmentName" placeholder="File name (e.g., Course Notes.docx)" style="margin-bottom: 8px;">
                                 <input type="url" id="attachmentUrl" placeholder="File URL (Google Drive, Dropbox, etc.)">
@@ -416,12 +222,12 @@
                                 </select>
                             </div>
                             <div>
-                                <button type="button" id="addAttachmentBtn" class="btn" style="background: #28a745; color: white; padding: 12px 16px;">
+                                <button type="button" id="addAttachmentBtn" class="btn btn-primary">
                                     <i class="fas fa-plus"></i> Add
                                 </button>
                             </div>
                         </div>
-                        <small style="color: #6c757d; margin-top: 8px; display: block;">
+                        <small style="margin-top: 8px; display: block;">
                             <i class="fas fa-paperclip"></i> 
                             Add links to files from Google Drive, Dropbox, OneDrive, etc.
                         </small>
@@ -506,9 +312,9 @@
                 <h2><i class="fas fa-language"></i> Translate an existing lesson</h2>
 
                 <!-- Informational badge -->
-                <div class="template-banner-sm" id="translationInfoBadge" style="background:#fff3cd; border-color:#ffc107;">
-                    <i class="fas fa-info-circle" style="color:#ffc107; font-size:18px;"></i>
-                    <span class="template-banner-sm-text" style="color:#856404;">
+                <div class="template-banner-sm" id="translationInfoBadge" style="background:var(--bg-tertiary); border-color:var(--accent-primary);">
+                    <i class="fas fa-info-circle" style="color:var(--accent-primary); font-size:18px;"></i>
+                    <span class="template-banner-sm-text" style="color:var(--text-primary);">
                         This submission will be marked as a translation and will go through the same review process as a new lesson.
                     </span>
                 </div>
@@ -519,9 +325,9 @@
                         <label for="translationOriginalId">Original lesson *</label>
                         <input type="text" id="translationOriginalSearch" placeholder="Search by title..." autocomplete="off">
                         <input type="hidden" id="translationOriginalId" required>
-                        <div id="translationOriginalResults" style="border:1px solid #ddd; border-top:none; border-radius:0 0 6px 6px; max-height:200px; overflow-y:auto; display:none; background:white; position:relative; z-index:10;"></div>
-                        <div id="translationOriginalSelected" style="display:none; margin-top:8px; padding:10px 14px; background:#f0fdf4; border:1px solid #20c997; border-radius:6px; font-size:14px; color:#065f46;"></div>
-                        <small style="color:#6c757d;">Select the lesson you want to translate.</small>
+                        <div id="translationOriginalResults" style="border:1px solid var(--border-primary); border-top:none; border-radius:0 0 6px 6px; max-height:200px; overflow-y:auto; display:none; background:var(--bg-secondary); position:relative; z-index:10;"></div>
+                        <div id="translationOriginalSelected" style="display:none; margin-top:8px; padding:10px 14px; background:var(--bg-tertiary); border:1px solid var(--accent-primary); border-radius:6px; font-size:14px; color:var(--text-primary);"></div>
+                        <small>Select the lesson you want to translate.</small>
                     </div>
 
                     <!-- Title -->
@@ -542,9 +348,9 @@
                     <div class="form-group">
                         <label>Content *</label>
                         <div class="template-banner-sm">
-                            <i class="fas fa-file-word" style="color:#20c997; font-size:18px;"></i>
+                            <i class="fas fa-file-word" style="color:var(--accent-primary); font-size:18px;"></i>
                             <span class="template-banner-sm-text">Content pre-filled from the original lesson. Edit to translate.</span>
-                            <a href="docs_materials/Header.docx" download style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; background:#20c997; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; white-space:nowrap;">
+                            <a href="docs_materials/Header.docx" download>
                                 <i class="fas fa-download"></i> Template .docx
                             </a>
                         </div>
@@ -560,17 +366,17 @@
                         <div id="translationCustomLangGroup" style="display:none; margin-top:8px;">
                             <input type="text" id="translationCustomLang" placeholder="Enter language (e.g. Italian, Portuguese)">
                         </div>
-                        <div id="translationLangError" style="display:none; margin-top:6px; color:#dc3545; font-size:13px;">
+                        <div id="translationLangError" style="display:none; margin-top:6px; color:var(--create-error); font-size:13px;">
                             <i class="fas fa-exclamation-triangle"></i> The translation language must be different from the original lesson's language.
                         </div>
-                        <small style="color:#6c757d;">Choose or enter the language you will translate the lesson into.</small>
+                        <small>Choose or enter the language you will translate the lesson into.</small>
                     </div>
 
                     <!-- Attachments section -->
                     <div class="form-group">
                         <label>Attachments (Optional)</label>
                         <div id="translationAttachmentsList" style="margin-bottom: 15px;"></div>
-                        <div style="display: flex; gap: 10px; align-items: end;">
+                        <div class="attachment-fields">
                             <div style="flex: 1;">
                                 <input type="text" id="translationAttachmentName" placeholder="File name (e.g., Course Notes.docx)" style="margin-bottom: 8px;">
                                 <input type="url" id="translationAttachmentUrl" placeholder="File URL (Google Drive, Dropbox, etc.)">
@@ -587,12 +393,12 @@
                                 </select>
                             </div>
                             <div>
-                                <button type="button" id="addTranslationAttachmentBtn" class="btn" style="background: #28a745; color: white; padding: 12px 16px;">
+                                <button type="button" id="addTranslationAttachmentBtn" class="btn btn-primary">
                                     <i class="fas fa-plus"></i> Add
                                 </button>
                             </div>
                         </div>
-                        <small style="color: #6c757d; margin-top: 8px; display: block;">
+                        <small style="margin-top: 8px; display: block;">
                             <i class="fas fa-paperclip"></i>
                             Add links to files from Google Drive, Dropbox, OneDrive, etc.
                         </small>
@@ -606,7 +412,7 @@
             </div>
 
             <div class="loading" id="loading">
-                <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #007bff;"></i>
+                <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: var(--accent-primary);"></i>
                 <p>Creating content...</p>
             </div>
         </div>

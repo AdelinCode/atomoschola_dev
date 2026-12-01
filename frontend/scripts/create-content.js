@@ -254,10 +254,11 @@ function selectContentType(type) {
     
     // Update buttons
     document.querySelectorAll('.type-btn').forEach(btn => {
-        btn.classList.remove('active');
+        const selected = btn.dataset.type === type;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
     });
-    document.querySelector(`[data-type="${type}"]`).classList.add('active');
-    
+
     // Show appropriate form
     document.querySelectorAll('.content-form').forEach(form => {
         form.classList.remove('active');
@@ -857,17 +858,16 @@ async function searchOriginalLesson(query) {
         const lessons = result.data?.lessons || [];
         if (lessons.length > 0) {
             lessons.forEach(lesson => {
-                const item = document.createElement('div');
-                item.style.cssText = 'padding:10px 14px; cursor:pointer; border-bottom:1px solid #f0f0f0; font-size:14px;';
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'translation-result';
                 item.textContent = lesson.title + (lesson.language ? ` [${lesson.language}]` : '');
-                item.addEventListener('mouseenter', () => item.style.background = '#f8f9fa');
-                item.addEventListener('mouseleave', () => item.style.background = '');
                 item.addEventListener('click', () => selectOriginalLesson(lesson));
                 resultsEl.appendChild(item);
             });
             resultsEl.style.display = 'block';
         } else {
-            resultsEl.innerHTML = '<div style="padding:10px 14px; color:#6c757d; font-size:14px;">No lessons found.</div>';
+            resultsEl.innerHTML = '<div style="padding:10px 14px; color:var(--text-secondary); font-size:14px;">No lessons found.</div>';
             resultsEl.style.display = 'block';
         }
     } catch (err) {
@@ -885,8 +885,8 @@ function selectOriginalLesson(lesson) {
 
     const selectedEl = document.getElementById('translationOriginalSelected');
     selectedEl.style.display = 'block';
-    selectedEl.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${lesson.title}</strong>${lesson.language ? ` <span style="color:#6c757d;">(${lesson.language})</span>` : ''}
-        <button type="button" onclick="clearOriginalLesson()" style="margin-left:10px; background:none; border:none; color:#dc3545; cursor:pointer; font-size:13px;"><i class="fas fa-times"></i> Change</button>`;
+    selectedEl.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${lesson.title}</strong>${lesson.language ? ` <span style="color:var(--text-secondary);">(${lesson.language})</span>` : ''}
+        <button type="button" onclick="clearOriginalLesson()" style="margin-left:10px; background:none; border:none; color:var(--create-error); cursor:pointer; font-size:13px;"><i class="fas fa-times"></i> Change</button>`;
 
     // Pre-populate title, description, content
     const titleInput = document.getElementById('translationTitle');

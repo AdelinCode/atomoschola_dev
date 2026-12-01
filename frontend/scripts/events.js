@@ -160,7 +160,9 @@
         byId('eventAttendees').replaceChildren(...attendees.map(person => {
             const entry = document.createElement('li');
             const position = positions.find(item => item._id === person.position);
-            entry.textContent = [person.username || 'Member', position?.name || 'Participant', person.code].filter(Boolean).join(' · ');
+            const ownCode = person.code && person._id === window.API.getUser()?._id;
+            entry.textContent = [person.username || 'Member', position?.name || 'Participant',
+                ownCode ? 'Your code: ' + person.code : person.code].filter(Boolean).join(' · ');
             return entry;
         }));
         byId('attendanceMessage').textContent = attendees.length ? '' : 'No participants yet.';
