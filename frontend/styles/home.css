@@ -13,12 +13,20 @@
     --home-accent: #284d8c;
     --home-action: #284d8c;
     --home-action-text: #fff;
-    background: var(--home-bg);
+    --home-grid-line: rgb(40 77 140 / 7%);
+    --home-grid-step: 28px;
+    background-color: var(--home-bg);
+    background-image:
+        linear-gradient(to right, var(--home-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--home-grid-line) 1px, transparent 1px);
+    background-size: var(--home-grid-step) var(--home-grid-step);
     color: var(--home-text);
 }
 
 .dark-mode .home-page {
     --home-bg: #15181c;
+    --home-grid-line: rgb(150 197 220 / 8%);
+    --home-grid-step: 36px;
     --home-surface: #1b2330;
     --home-subtle: #202c3e;
     --home-text: #edf1f8;
