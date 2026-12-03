@@ -5,7 +5,7 @@ if (!document.querySelector('link[rel="icon"]')) {
     const favicon = document.createElement('link');
     favicon.rel = 'icon';
     favicon.type = 'image/png';
-    favicon.href = 'logo_as_png.png';
+    favicon.href = 'logoas.png';
     document.head.appendChild(favicon);
 }
 
@@ -14,7 +14,7 @@ document.currentScript.insertAdjacentHTML('beforebegin', `
         <div class="header-content">
             <div class="logo">
                 <a href="index.html">
-                    <img src="logo_as_png.png" alt="Atomo Schola">
+                    <img src="logoas.png" alt="Atomo Schola">
                     <span>Atomo Schola</span>
                 </a>
             </div>
