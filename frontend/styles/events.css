@@ -291,3 +291,18 @@
 .event-document-link i { color: var(--event-accent); }
 .event-document-row button { justify-self: start; align-self: end; }
 #addEventDocument { margin-top: 8px; }
+
+.event-rating #ratingStatus { margin-top: 10px; }
+.event-rating #ratingError:not(:empty) { margin-top: 8px; }
+.events-form .rating-toggle { display: flex; align-items: center; gap: 8px; margin-block: 10px; }
+.events-form .rating-toggle input { width: auto; accent-color: var(--event-accent); }
+.rating-team-row { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-block: 10px; }
+.rating-team-row label { flex: 1 1 180px; }
+.rating-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; margin-block: 14px; }
+.rating-scores label { display: grid; gap: 6px; padding: 10px; background: var(--event-soft); border-radius: 8px; overflow-wrap: anywhere; }
+.rating-scores select { width: 100%; padding: 7px; color: var(--event-ink); background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 6px; }
+.rating-results { overflow-x: auto; margin-top: 18px; }
+.rating-results table { width: 100%; border-collapse: collapse; }
+.rating-results caption { padding-bottom: 8px; text-align: left; font-weight: 700; }
+.rating-results :is(th,td) { padding: 9px 12px; border-bottom: 1px solid var(--event-line); text-align: left; }
+.rating-results thead, .rating-results td:last-child { background: var(--event-soft); font-weight: 700; }

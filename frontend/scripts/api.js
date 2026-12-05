@@ -193,6 +193,10 @@ window.API = {
   admin: adminAPI,
   stats: statsAPI,
   events: {
+    rating: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating'),
+    updateRating: (id, action, data) => apiRequest('/events/' + encodeURIComponent(id) + '/rating/' + action, {
+      method: 'POST', body: JSON.stringify(data)
+    }),
     list: () => apiRequest('/events'),
     get: id => apiRequest(`/events/${encodeURIComponent(id)}`),
     permissions: () => apiRequest('/events/permissions'),

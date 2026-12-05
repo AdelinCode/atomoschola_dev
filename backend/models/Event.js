@@ -26,6 +26,17 @@ const eventSchema = new mongoose.Schema({
   capacity: { type: Number, min: 1, max: 100000 },
   coverUrl: { type: String, maxlength: 2048 },
   registrationUrl: { type: String, maxlength: 2048 },
+  ratingEnabled: { type: Boolean, default: false },
+  ratingTeams: [{ type: String, trim: true, required: true, maxlength: 80 }],
+  ratingRounds: [{
+    openedAt: { type: Date, required: true },
+    closedAt: Date,
+    ballots: [{
+      _id: false,
+      user: mongoose.Schema.Types.ObjectId,
+      scores: [Number]
+    }]
+  }],
   attachments: [{
     _id: false,
     name: { type: String, required: true, trim: true, maxlength: 120 },

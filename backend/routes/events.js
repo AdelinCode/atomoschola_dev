@@ -44,6 +44,18 @@ function readEvent(body) {
     fields[key] = url.href;
   }
   fields.capacity = body.capacity == null || body.capacity === '' ? null : body.capacity;
+  if (body.ratingEnabled !== undefined || body.ratingTeams !== undefined) {
+    if (typeof body.ratingEnabled !== 'boolean' || !Array.isArray(body.ratingTeams) ||
+        body.ratingTeams.some(name => typeof name !== 'string' || !name.trim())) {
+      throw new Error('Enter a name for each rating team.');
+    }
+    fields.ratingEnabled = body.ratingEnabled;
+    fields.ratingTeams = body.ratingTeams.map(name => name.trim());
+    if (fields.ratingEnabled && !fields.ratingTeams.length) throw new Error('Add at least one team to enable voting.');
+    if (new Set(fields.ratingTeams.map(name => name.toLowerCase())).size !== fields.ratingTeams.length) {
+      throw new Error('Team names must be distinct.');
+    }
+  }
   if (fields.capacity !== null && !Number.isSafeInteger(fields.capacity)) throw new Error('Capacity must be a whole number.');
   if (body.attachments !== undefined) {
     if (!Array.isArray(body.attachments)) throw new Error('Invalid event documents.');
@@ -75,7 +87,7 @@ router.get('/permissions', protect, (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
-    const events = await Event.find().select('-article -createdBy -registrations -positions -attachments').sort({ startsAt: 1, _id: 1 }).lean();
+    const events = await Event.find().select('-article -createdBy -registrations -positions -attachments -ratingRounds -ratingTeams').sort({ startsAt: 1, _id: 1 }).lean();
     for (const event of events) {
       event.attendeeCount = event.attendees?.length || 0;
       delete event.attendees;
@@ -98,13 +110,36 @@ function roster(event, viewer) {
   });
 }
 
-router.get('/:id', (req, res, next) => req.headers.authorization ? protect(req, res, next) : next(), async (req, res) => {
+const optionalViewer = (req, res, next) => req.headers.authorization ? protect(req, res, next) : next();
+
+function ratingSummary(event, viewer) {
+  const teams = event.ratingTeams || [];
+  const totals = teams.map(() => 0);
+  const rounds = (event.ratingRounds || []).map(round => {
+    const scores = teams.map(() => 0);
+    for (const ballot of round.ballots) {
+      ballot.scores.forEach((score, index) => {
+        scores[index] += score;
+        totals[index] += score;
+      });
+    }
+    return {
+      id: round._id, closed: Boolean(round.closedAt), scores, voteCount: round.ballots.length,
+      voted: Boolean(viewer && round.ballots.some(ballot => ballot.user.equals(viewer._id)))
+    };
+  });
+  return { enabled: Boolean(event.ratingEnabled), teams, rounds, totals };
+}
+
+router.get('/:id', optionalViewer, async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
   try {
     const event = await Event.findById(req.params.id).select('-createdBy').populate('attendees', 'username').lean();
     if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
     event.attendees = roster(event, req.user);
     delete event.registrations;
+    event.ratingRoundCount = event.ratingRounds?.length || 0;
+    delete event.ratingRounds;
     res.set('Cache-Control', 'private, no-store').json({ success: true, data: event });
   } catch (error) {
     console.error('Error loading event:', error);
@@ -126,6 +161,10 @@ async function saveEvent(req, res) {
   try {
     const event = id ? await Event.findById(id) : new Event({ createdBy: req.user._id });
     if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
+    if (event.ratingRounds.length && fields.ratingTeams &&
+        (fields.ratingEnabled !== event.ratingEnabled || JSON.stringify(fields.ratingTeams) !== JSON.stringify(event.ratingTeams))) {
+      return res.status(409).json({ success: false, message: 'Voting settings and teams are locked once the first round starts.' });
+    }
     event.set(fields);
     if (event.capacity && event.capacity < event.attendees.length) return res.status(409).json({ success: false, message: 'Capacity is below the current attendance.' });
     const counts = new Map();
@@ -151,6 +190,68 @@ async function saveEvent(req, res) {
 
 router.post('/', protect, requireEventManager, saveEvent);
 router.put('/:id', protect, requireEventManager, saveEvent);
+
+router.get('/:id/rating', optionalViewer, async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
+  try {
+    const event = await Event.findById(req.params.id).select('ratingEnabled ratingTeams ratingRounds').lean();
+    if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
+    res.set('Cache-Control', 'private, no-store').json({ success: true, data: ratingSummary(event, req.user) });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not load voting.' });
+  }
+});
+
+router.post('/:id/rating/:action', protect, async (req, res) => {
+  const { id, action } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id) || !['open', 'close', 'vote'].includes(action)) {
+    return res.status(404).json({ success: false, message: 'Voting action not found.' });
+  }
+  if (action !== 'vote' && !canManageEvents(req.user)) {
+    return res.status(403).json({ success: false, message: 'Only the owner can manage rounds.' });
+  }
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const event = await Event.findById(id);
+      if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
+      if (!event.ratingEnabled) return res.status(409).json({ success: false, message: 'Voting is disabled.' });
+      const round = event.ratingRounds.at(-1);
+      const active = round && !round.closedAt;
+      if (action === 'open') {
+        if (active) return res.status(409).json({ success: false, message: 'Close the active round first.' });
+        if ((req.body?.roundId ?? null) !== (round ? String(round._id) : null)) {
+          return res.status(409).json({ success: false, message: 'The rounds changed. Refresh and try again.' });
+        }
+        event.ratingRounds.push({ openedAt: new Date() });
+      } else {
+        if (!active || String(round._id) !== req.body?.roundId) {
+          return res.status(409).json({ success: false, message: 'This round is no longer open.' });
+        }
+        if (action === 'close') {
+          round.closedAt = new Date();
+        } else {
+          const scores = req.body?.scores;
+          if (!Array.isArray(scores) || scores.length !== event.ratingTeams.length ||
+              scores.some(score => !Number.isInteger(score) || score < 1 || score > 10)) {
+            return res.status(400).json({ success: false, message: 'Choose a score from 1 to 10 for every team.' });
+          }
+          if (round.ballots.some(ballot => ballot.user.equals(req.user._id))) {
+            return res.status(409).json({ success: false, message: 'You already voted in this round.' });
+          }
+          round.ballots.push({ user: req.user._id, scores });
+        }
+      }
+      try { await event.save(); } catch (error) {
+        if (error.name === 'VersionError') continue;
+        throw error;
+      }
+      return res.json({ success: true, data: ratingSummary(event, req.user) });
+    }
+    res.status(409).json({ success: false, message: 'Voting changed. Please try again.' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not update voting.' });
+  }
+});
 
 async function updateRegistration(req, res) {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });

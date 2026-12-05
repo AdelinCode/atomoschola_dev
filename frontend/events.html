@@ -88,6 +88,25 @@
                     <h2 id="eventDocumentsTitle">Documents</h2>
                     <ul id="eventDocumentList"></ul>
                 </section>
+                <section class="event-documents event-rating" id="eventRating" aria-labelledby="ratingTitle" hidden>
+                    <div class="event-attendance-head">
+                        <h2 id="ratingTitle">Event voting</h2>
+                        <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
+                    </div>
+                    <p id="ratingStatus" role="status"></p>
+                    <p id="ratingError" class="events-form-error" role="alert"></p>
+                    <form id="ratingBallot" hidden>
+                        <div id="ratingScores" class="rating-scores"></div>
+                        <button class="events-button events-primary" type="submit">Submit scores</button>
+                    </form>
+                    <div class="rating-results" id="ratingResults" hidden>
+                        <table>
+                            <caption>Round results and total points</caption>
+                            <thead id="ratingResultsHead"></thead>
+                            <tbody id="ratingResultsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
                 <section class="event-attendance" aria-labelledby="attendeeHeading">
                     <div class="event-attendance-head">
                         <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
@@ -171,6 +190,15 @@
                 <h3 id="eventDocumentEditorTitle">Documents</h3>
                 <div id="eventDocumentRows"></div>
                 <button type="button" class="events-button" id="addEventDocument"><i class="fas fa-plus" aria-hidden="true"></i> Add document</button>
+            </section>
+            <section class="events-wide position-editor">
+                <h3>Event rating</h3>
+                <label class="rating-toggle"><input type="checkbox" id="enableEventRating"> Enable team voting</label>
+                <div id="eventRatingTeams" hidden>
+                    <div id="eventTeamRows"></div>
+                    <button class="events-button" type="button" id="addEventTeam">Add team</button>
+                    <small id="eventTeamsLocked" hidden>Voting settings are locked after the first round starts.</small>
+                </div>
             </section>
             <section class="events-wide position-editor">
                 <h3>Registration positions</h3>
