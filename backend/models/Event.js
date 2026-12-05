@@ -26,6 +26,11 @@ const eventSchema = new mongoose.Schema({
   capacity: { type: Number, min: 1, max: 100000 },
   coverUrl: { type: String, maxlength: 2048 },
   registrationUrl: { type: String, maxlength: 2048 },
+  attachments: [{
+    _id: false,
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    url: { type: String, required: true, maxlength: 2048 }
+  }],
   positions: [{
     name: { type: String, required: true, trim: true, maxlength: 80 },
     description: { type: String, trim: true, maxlength: 280 },

@@ -84,6 +84,10 @@
                         <a class="events-button" id="eventRegistration" target="_blank" rel="noopener noreferrer" hidden>Organizer registration page <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
                     </aside>
                 </div>
+                <section class="event-documents" id="eventDocuments" aria-labelledby="eventDocumentsTitle" hidden>
+                    <h2 id="eventDocumentsTitle">Documents</h2>
+                    <ul id="eventDocumentList"></ul>
+                </section>
                 <section class="event-attendance" aria-labelledby="attendeeHeading">
                     <div class="event-attendance-head">
                         <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
@@ -126,6 +130,21 @@
             <button type="button" class="events-button">Remove position</button>
         </fieldset>
     </template>
+    <template id="eventDocumentRow">
+        <fieldset class="position-row event-document-row">
+            <legend>Document</legend>
+            <label>Document name<input class="event-document-name" maxlength="120" required></label>
+            <label>Document link<input class="event-document-url" type="url" maxlength="2048" placeholder="https://" required></label>
+            <button type="button" class="events-button events-delete">Remove document</button>
+        </fieldset>
+    </template>
+    <template id="eventDocumentLink">
+        <li><a class="event-document-link" target="_blank" rel="noopener noreferrer">
+            <i class="fas fa-file-alt" aria-hidden="true"></i>
+            <span></span>
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        </a></li>
+    </template>
     <dialog id="eventEditor" class="events-editor" aria-labelledby="eventEditorTitle">
         <div class="events-editor-head">
             <h2 id="eventEditorTitle">New event</h2>
@@ -148,6 +167,11 @@
                 <textarea name="article" rows="8" maxlength="20000" aria-describedby="eventArticleHelp" required></textarea>
                 <small id="eventArticleHelp">Separate paragraphs with a blank line. Start a line with ## followed by a space to add a heading.</small>
             </label>
+            <section class="events-wide" aria-labelledby="eventDocumentEditorTitle">
+                <h3 id="eventDocumentEditorTitle">Documents</h3>
+                <div id="eventDocumentRows"></div>
+                <button type="button" class="events-button" id="addEventDocument"><i class="fas fa-plus" aria-hidden="true"></i> Add document</button>
+            </section>
             <section class="events-wide position-editor">
                 <h3>Registration positions</h3>
                 <div id="positionRows"></div>

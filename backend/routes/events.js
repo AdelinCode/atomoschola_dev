@@ -45,6 +45,20 @@ function readEvent(body) {
   }
   fields.capacity = body.capacity == null || body.capacity === '' ? null : body.capacity;
   if (fields.capacity !== null && !Number.isSafeInteger(fields.capacity)) throw new Error('Capacity must be a whole number.');
+  if (body.attachments !== undefined) {
+    if (!Array.isArray(body.attachments)) throw new Error('Invalid event documents.');
+    fields.attachments = body.attachments.map(document => {
+      const name = typeof document?.name === 'string' ? document.name.trim() : '';
+      const link = typeof document?.url === 'string' ? document.url.trim() : '';
+      if (!name) throw new Error('Enter a name for every document.');
+      let url;
+      try { url = new URL(link); } catch { /* handled below */ }
+      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+        throw new Error('Use a valid HTTP or HTTPS link for each document.');
+      }
+      return { name, url: url.href };
+    });
+  }
   if (body.positions !== undefined) {
     if (!Array.isArray(body.positions)) throw new Error('Invalid registration positions.');
     fields.positions = body.positions.map(({ _id, name, description, capacity, minimumRole }) => {
@@ -61,7 +75,7 @@ router.get('/permissions', protect, (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
-    const events = await Event.find().select('-article -createdBy -registrations -positions').sort({ startsAt: 1, _id: 1 }).lean();
+    const events = await Event.find().select('-article -createdBy -registrations -positions -attachments').sort({ startsAt: 1, _id: 1 }).lean();
     for (const event of events) {
       event.attendeeCount = event.attendees?.length || 0;
       delete event.attendees;

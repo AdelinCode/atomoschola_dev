@@ -256,3 +256,38 @@
 }
 #eventPositions label small { grid-column: 2; color: var(--event-muted); }
 #eventPositions label:has(:checked) { outline: 2px solid var(--event-accent); }
+
+.event-documents {
+    margin: 0 clamp(16px, 4vw, 40px) clamp(16px, 4vw, 26px);
+    padding: clamp(16px, 3vw, 26px);
+    border: 1px solid var(--event-line);
+    border-radius: 12px;
+}
+.event-documents h2 { font: 650 1.5rem/1.2 'Fraunces', Georgia, serif; }
+#eventDocumentList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+}
+.event-document-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--event-soft);
+    color: var(--event-ink) !important;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    font-weight: 650;
+}
+.event-document-link:hover { border-color: var(--event-accent); text-decoration: underline; }
+.event-document-link i { color: var(--event-accent); }
+.event-document-row button { justify-self: start; align-self: end; }
+#addEventDocument { margin-top: 8px; }

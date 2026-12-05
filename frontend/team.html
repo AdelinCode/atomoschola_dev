@@ -46,50 +46,9 @@
         }
 
         /* ── Two-column layout ── */
-        .team-layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: clamp(24px, 4vw, 60px);
-            align-items: center;
-            min-height: 520px;
-        }
-
-        /* ── Left ── */
-        .team-left {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: clamp(16px, 3vw, 32px) 0;
-        }
-
-        .team-label {
-            font-size: .78rem;
-            font-weight: 700;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: var(--t-accent);
-            margin-bottom: 18px;
-        }
-
-        .team-member-name {
-            font: 650 clamp(2.4rem, 5vw, 4rem)/1.05 'Fraunces', Georgia, serif;
-            letter-spacing: -.04em;
-            color: var(--t-ink);
-            margin-bottom: 12px;
-            min-height: 2.2em;
-            transition: opacity .25s;
-        }
-
-        .team-member-role {
-            font-size: clamp(1.1rem, 2vw, 1.4rem);
-            font-weight: 600;
-            color: var(--t-muted);
-            margin-bottom: 32px;
-            min-height: 1.5em;
-            transition: opacity .25s;
-        }
-
-        /* Dots nav */
+        .team-heading { text-align: center; margin-bottom: 20px; font: 650 clamp(2rem, 5vw, 3.5rem)/1.1 'Fraunces', Georgia, serif; }
+        #teamCarousel { text-align: center; }
+        .team-member-name { font: 650 clamp(1.45rem, 4vw, 2.45rem)/1.15 'Fraunces', Georgia, serif; margin-bottom: 8px; }
         .team-dots {
             display: flex;
             gap: 8px;
@@ -229,45 +188,34 @@
 
         /* Slide animation */
         .team-card-inner {
-            animation: cardIn .4s cubic-bezier(.22,1,.36,1);
+            animation: cardIn .25s cubic-bezier(.22,1,.36,1);
         }
         @keyframes cardIn {
-            from { opacity: 0; transform: translateY(16px) scale(.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateX(30%); }
+            to   { opacity: 1; transform: translateX(0); }
         }
 
-        @media (max-width: 680px) {
-            .team-layout { grid-template-columns: 1fr; min-height: auto; }
-            .team-left { align-items: center; text-align: center; }
-            .team-dots { justify-content: center; }
-        }
+        .team-card-inner { background: linear-gradient(125deg, var(--t-soft), var(--t-paper) 70%); }
+        .team-dots { justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+        .team-dot:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 3px; }
+        .tc-depts { flex-wrap: wrap; }
+        .team-profile-link { margin: 14px auto 0; }
+        .team-profile-link:not(.visible) { display: none; }
+        @media (prefers-reduced-motion: reduce) { .team-card-inner { animation: none; } }
     </style>
 </head>
 <body class="team-page">
     <script src="scripts/site-header.js"></script>
 
     <main class="team-shell">
-        <div class="team-layout">
-
-            <!-- Left -->
-            <div class="team-left">
-                <div class="team-label">Our Team</div>
-                <div class="team-member-name" id="leftName">—</div>
-                <div class="team-member-role" id="leftRole">—</div>
-                <div class="team-dots" id="teamDots"></div>
+        <h1 class="team-heading">Our Team</h1>
+        <section id="teamCarousel" aria-label="Team members" tabindex="0">
+            <div class="team-card-wrap"><div class="team-card-inner" id="teamCardInner"></div></div>
                 <a class="team-profile-link" id="teamProfileLink" href="#">
                     <i class="fas fa-user"></i> View Profile
                 </a>
-            </div>
-
-            <!-- Right -->
-            <div class="team-right">
-                <div class="team-card-wrap">
-                    <div class="team-card-inner" id="teamCardInner"></div>
-                </div>
-            </div>
-
-        </div>
+            <div class="team-dots" id="teamDots" role="group" aria-label="Choose a team member"></div>
+        </section>
     </main>
 
     <script src="scripts/config.js"></script>
@@ -349,7 +297,7 @@
             },
         ];
 
-        const INTERVAL_MS   = 4000;
+        const INTERVAL_MS   = 2500;
         const PAUSE_ON_HOVER = true;
 
         let current = 0;
@@ -361,6 +309,7 @@
             const container = document.getElementById('teamDots');
             MEMBERS.forEach((m, i) => {
                 const dot = document.createElement('button');
+                dot.type = 'button';
                 dot.className = 'team-dot' + (i === 0 ? ' active' : '');
                 dot.setAttribute('aria-label', `Go to ${m.name}`);
                 dot.addEventListener('click', () => goTo(i, true));
@@ -371,10 +320,6 @@
         // ── Render slide ─────────────────────────────────────────────
         function render(idx) {
             const m = MEMBERS[idx];
-
-            // Left
-            document.getElementById('leftName').textContent = m.name;
-            document.getElementById('leftRole').textContent = m.role;
 
             // Profile link
             const link = document.getElementById('teamProfileLink');
@@ -387,7 +332,10 @@
             }
 
             // Dots
-            document.querySelectorAll('.team-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+            document.querySelectorAll('.team-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === idx);
+                dot.setAttribute('aria-current', String(i === idx));
+            });
 
             // Right card
             const parts    = m.name.trim().split(' ');
@@ -408,7 +356,9 @@
             fresh.id = 'teamCardInner';
             fresh.className = `team-card-inner dept-${deptClass}`;
             fresh.innerHTML = `
-                <div class="tc-avatar">${initials}</div>
+                <div class="tc-avatar" aria-hidden="true">${initials}</div>
+                <h2 class="team-member-name">${m.name}</h2>
+                <span class="tc-title">${m.role} · ${m.title}</span>
                 <div class="tc-depts">${deptsHtml}</div>
             `;
             inner.parentNode.replaceChild(fresh, inner);
@@ -422,19 +372,25 @@
         }
 
         function startAuto() {
+            stopAuto();
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                document.getElementById('teamCarousel').matches(':focus-within, :hover')) return;
             timer = setInterval(() => goTo(current + 1), INTERVAL_MS);
         }
         function stopAuto() { clearInterval(timer); }
 
         // Keyboard
-        document.addEventListener('keydown', e => {
+        document.getElementById('teamCarousel').addEventListener('keydown', e => {
+            if (['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
             if (e.key === 'ArrowLeft')  goTo(current - 1, true);
             if (e.key === 'ArrowRight') goTo(current + 1, true);
         });
 
         // Pause on hover
         if (PAUSE_ON_HOVER) {
-            const wrap = document.querySelector('.team-card-wrap');
+            const wrap = document.getElementById('teamCarousel');
+            wrap.addEventListener('focusin', stopAuto);
+            wrap.addEventListener('focusout', () => requestAnimationFrame(startAuto));
             wrap.addEventListener('mouseenter', stopAuto);
             wrap.addEventListener('mouseleave', startAuto);
         }

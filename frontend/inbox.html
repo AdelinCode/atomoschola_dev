@@ -172,7 +172,16 @@
             padding: 16px 56px 16px 18px;
             cursor: pointer;
         }
-        .notif-card-inner.no-link { cursor: default; }
+        .notif-card-inner {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+        }
+        .notif-card-inner:focus-visible { outline-offset: -3px; }
+        .notif-card-inner :is(.notif-card-title, .notif-card-msg) { display: block; }
 
         .notif-dot {
             position: absolute;
@@ -280,6 +289,25 @@
         }
 
         .inbox-shell :focus-visible { outline: 2px solid var(--ib-accent); outline-offset: 2px; }
+        .inbox-shell .notif-card-inner:focus-visible { outline-offset: -3px; }
+        .inbox-dialog {
+            width: min(34rem, calc(100% - 32px));
+            max-height: calc(100dvh - 32px);
+            margin: auto;
+            padding: clamp(18px, 4vw, 30px);
+            border: 1px solid var(--ib-line);
+            border-radius: 14px;
+            background: var(--ib-paper);
+            color: var(--ib-ink);
+            overflow-wrap: anywhere;
+        }
+        .inbox-dialog::backdrop { background: rgb(10 18 30 / 60%); }
+        .inbox-dialog h2 { color: var(--ib-ink) !important; }
+        .inbox-dialog time { display: block; margin-top: 6px; color: var(--ib-muted); font-size: .85rem; }
+        .inbox-dialog #notificationMessage { color: var(--ib-ink) !important; margin-block: 18px; white-space: pre-wrap; }
+        .inbox-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .inbox-dialog-actions a { color: var(--ib-accent) !important; text-decoration: none; }
+        .inbox-dialog-actions [hidden] { display: none; }
         @media (max-width: 700px) {
             .inbox-shell { grid-template-columns: minmax(0, 1fr); gap: 14px; }
             .inbox-toolbar { gap: 8px; }
@@ -324,9 +352,19 @@
         </div>
 
         <!-- List -->
-        <div class="inbox-list" id="inboxList">
+        <div class="inbox-list" id="inboxList" tabindex="-1">
             <div class="inbox-loading"><i class="fas fa-spinner fa-spin"></i> Loading…</div>
         </div>
+
+        <dialog class="inbox-dialog" id="inboxNotification" aria-labelledby="notificationTitle">
+            <h2 id="notificationTitle"></h2>
+            <time id="notificationTime"></time>
+            <p id="notificationMessage"></p>
+            <div class="inbox-dialog-actions">
+                <a class="inbox-action-btn" id="notificationDestination" hidden>Open related content</a>
+                <form method="dialog"><button class="inbox-action-btn" autofocus>Close</button></form>
+            </div>
+        </dialog>
 
     </main>
 
@@ -340,6 +378,13 @@
         const INBOX_API = window.CONFIG ? window.CONFIG.API_BASE_URL : 'http://localhost:5000/api';
         let allNotifications = [];
         let currentFilter = 'all';
+        const notificationDialog = document.getElementById('inboxNotification');
+        let openedNotificationId;
+
+        notificationDialog.addEventListener('close', () => {
+            const card = document.getElementById('nc-' + openedNotificationId);
+            (card?.querySelector('[data-action="open"]') || document.querySelector('.inbox-filter-btn.active')).focus();
+        });
 
         // ── Boot ─────────────────────────────────────────────────────
         document.addEventListener('DOMContentLoaded', async () => {
@@ -373,19 +418,8 @@
                 return;
             }
 
-            // Card inner click
             const inner = e.target.closest('[data-action="open"]');
-            if (inner) {
-                const id  = inner.dataset.id;
-                const url = inner.dataset.url;
-                if (url) {
-                    handleClick(id, url);
-                } else {
-                    // No URL — just mark as read
-                    const n = allNotifications.find(x => x._id === id);
-                    if (n && !n.isRead) markRead(id);
-                }
-            }
+            if (inner) openNotification(inner.dataset.id);
         }
 
         // ── Fetch ─────────────────────────────────────────────────────
@@ -438,39 +472,29 @@
 
         function renderCard(n) {
             const { icon, colorClass } = getStyle(n.type);
-            const url   = getUrl(n);
             const time  = formatTime(n.createdAt);
             const unreadCls = n.isRead ? '' : `unread ${colorClass}`;
             const reviewedByName = n.reviewedBy
                 ? (n.reviewedBy.username || n.reviewedBy.firstName || '')
                 : '';
 
-            // Escape the URL for use in a data attribute
-            const safeUrl = url ? url.replace(/"/g, '&quot;') : '';
-
             return `
             <div class="notif-card ${unreadCls}" id="nc-${n._id}">
                 ${!n.isRead ? '<div class="notif-dot"></div>' : ''}
-                <div class="notif-card-inner${url || !n.isRead ? '' : ' no-link'}"
-                     data-action="open"
-                     data-id="${n._id}"
-                     data-url="${safeUrl}"
-                     role="${url ? 'link' : 'button'}"
-                     tabindex="0"
-                     style="${url ? 'cursor:pointer' : (!n.isRead ? 'cursor:pointer' : 'cursor:default')}">
-                    <div class="notif-card-icon ${colorClass}">
-                        <i class="${icon}"></i>
-                    </div>
-                    <div class="notif-card-body">
-                        <div class="notif-card-title">${escHtml(n.title)}</div>
-                        <div class="notif-card-msg">${escHtml(n.message)}</div>
-                        <div class="notif-card-meta">
+                <button type="button" class="notif-card-inner" data-action="open" data-id="${n._id}" aria-haspopup="dialog">
+                    <span class="notif-card-icon ${colorClass}">
+                        <i class="${icon}" aria-hidden="true"></i>
+                    </span>
+                    <span class="notif-card-body">
+                        <span class="notif-card-title">${escHtml(n.title)}</span>
+                        <span class="notif-card-msg">${escHtml(n.message)}</span>
+                        <span class="notif-card-meta">
                             <span><i class="fas fa-clock"></i> ${time}</span>
                             ${reviewedByName ? `<span><i class="fas fa-user"></i> ${escHtml(reviewedByName)}</span>` : ''}
-                            ${url ? `<span class="notif-card-link"><i class="fas fa-arrow-right"></i> View</span>` : ''}
-                        </div>
-                    </div>
-                </div>
+                            <span class="notif-card-link">View <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </span>
+                    </span>
+                </button>
                 <button class="notif-card-delete"
                         data-action="delete"
                         data-id="${n._id}"
@@ -483,9 +507,22 @@
 
         // ── Actions ──────────────────────────────────────────────────
 
-        async function handleClick(id, url) {
-            await markRead(id);
-            window.location.href = url;
+        function openNotification(id) {
+            const notification = allNotifications.find(item => item._id === id);
+            if (!notification || notificationDialog.open) return;
+            openedNotificationId = id;
+            document.getElementById('notificationTitle').textContent = notification.title || 'Notification';
+            document.getElementById('notificationMessage').textContent = notification.message || '';
+            const time = document.getElementById('notificationTime');
+            time.dateTime = notification.createdAt || '';
+            time.textContent = formatTime(notification.createdAt);
+            const destination = document.getElementById('notificationDestination');
+            const url = getUrl(notification);
+            destination.hidden = !url;
+            if (url) destination.href = url;
+            else destination.removeAttribute('href');
+            notificationDialog.showModal();
+            if (!notification.isRead) markRead(id);
         }
 
         async function markRead(id) {
@@ -497,7 +534,13 @@
                 if (!res.ok) throw new Error(`Server error ${res.status}`);
                 const n = allNotifications.find(x => x._id === id);
                 if (n) n.isRead = true;
+                const focusedCard = document.activeElement?.closest('[data-action="open"]');
                 render();
+                if (focusedCard?.dataset.id === id) {
+                    (document.getElementById('nc-' + id)?.querySelector('[data-action="open"]')
+                        || document.querySelector('.inbox-filter-btn.active')).focus();
+                }
+                if (typeof loadNotifications === 'function') loadNotifications();
             } catch (e) { console.error('markRead error:', e); }
         }
 

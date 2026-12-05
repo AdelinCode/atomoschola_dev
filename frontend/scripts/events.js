@@ -116,6 +116,14 @@
             registration.href = event.registrationUrl;
             registration.hidden = false;
         }
+        const documentList = byId('eventDocumentList');
+        for (const attachment of event.attachments || []) {
+            const item = byId('eventDocumentLink').content.cloneNode(true);
+            item.querySelector('a').href = attachment.url;
+            item.querySelector('span').textContent = attachment.name;
+            documentList.append(item);
+        }
+        byId('eventDocuments').hidden = !documentList.children.length;
         renderAttendance(event);
         byId('eventDetailStatus').hidden = true;
         byId('eventArticle').hidden = false;
@@ -221,8 +229,25 @@
     }
     byId('addPosition').onclick = () => addPosition();
 
+    function addDocument(attachment = {}) {
+        const row = byId('eventDocumentRow').content.firstElementChild.cloneNode(true);
+        const name = row.querySelector('.event-document-name');
+        name.value = attachment.name || '';
+        row.querySelector('.event-document-url').value = attachment.url || '';
+        row.querySelector('button').addEventListener('click', () => {
+            row.remove();
+            byId('addEventDocument').focus();
+        });
+        byId('eventDocumentRows').append(row);
+        return name;
+    }
+
+    byId('addEventDocument').addEventListener('click', () => addDocument().focus());
+
     function openEditor(event) {
         form.reset();
+        byId('eventDocumentRows').replaceChildren();
+        for (const attachment of event?.attachments || []) addDocument(attachment);
         byId('positionRows').replaceChildren();
         (event?.positions || []).forEach(addPosition);
         byId('eventFormError').hidden = true;
@@ -243,6 +268,10 @@
         event.preventDefault();
         if (saving) return;
         const data = Object.fromEntries(new FormData(form));
+        data.attachments = Array.from(byId('eventDocumentRows').children, row => ({
+            name: row.querySelector('.event-document-name').value.trim(),
+            url: row.querySelector('.event-document-url').value.trim()
+        }));
         data.positions = Array.from(byId('positionRows').children, row => {
             const position = {};
             if (row.dataset.id) position._id = row.dataset.id;
