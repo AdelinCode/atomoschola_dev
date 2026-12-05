@@ -67,14 +67,64 @@
     border: 1px solid var(--home-line);
     border-radius: 16px;
     background-color: var(--home-surface);
-    background-image:
-        linear-gradient(115deg,
-            color-mix(in srgb, var(--home-surface) 91%, transparent) 30%,
-            color-mix(in srgb, var(--home-subtle) 76%, transparent)),
-        url('../photo_background/banner2.png');
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    background-image: none;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated geometric background */
+.home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 75% 50%,
+            color-mix(in srgb, var(--home-accent) 7%, transparent) 0%,
+            transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%,
+            color-mix(in srgb, var(--home-accent) 5%, transparent) 0%,
+            transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Floating orbs */
+.home-hero::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        color-mix(in srgb, var(--home-accent) 10%, transparent) 0%,
+        transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: heroOrb 8s ease-in-out infinite alternate;
+}
+
+@keyframes heroOrb {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-30px, 20px) scale(1.15); }
+}
+
+.home-hero-left,
+.hero-quick-links {
+    position: relative;
+    z-index: 1;
+}
+
+/* Canvas */
+.hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 15px;
 }
 
 #homeHeroTitle {
@@ -207,11 +257,14 @@
     color: var(--home-accent);
 }
 
-.hero-btn-social { --hero-link-accent: #fd7e14; }
-.hero-btn-contribution { --hero-link-accent: #6c3483; }
-.hero-btn-news { --hero-link-accent: #17a2b8; }
-.hero-btn-team { --hero-link-accent: #6c5ce7; }
-.dark-mode .hero-btn-contribution { --hero-link-accent: #c094d5; }
+.hero-btn-social       { --hero-link-accent: #0d7a65; }
+.hero-btn-contribution { --hero-link-accent: #2d4fa1; }
+.hero-btn-news         { --hero-link-accent: #b45309; }
+.hero-btn-team         { --hero-link-accent: #5b21b6; }
+.dark-mode .hero-btn-social       { --hero-link-accent: #5ecfbb; }
+.dark-mode .hero-btn-contribution { --hero-link-accent: #8fa8ef; }
+.dark-mode .hero-btn-news         { --hero-link-accent: #f59e0b; }
+.dark-mode .hero-btn-team         { --hero-link-accent: #c4b5fd; }
 
 .hero-quick-btn:is(:hover, :focus-visible) {
     background: var(--home-subtle);
@@ -464,8 +517,32 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: clamp(14px, 2vw, 24px);
 }
-.daily-problem { --daily-ink: var(--stem-ink); --daily-soft: var(--stem-surface); --daily-line: var(--stem-line); }
-.daily-lesson { --daily-ink: var(--humanities-ink); --daily-soft: var(--humanities-surface); --daily-line: var(--humanities-line); }
+.daily-problem {
+    --daily-ink:  #5b21b6;
+    --daily-soft: #ede9fe;
+    --daily-line: #c4b5fd;
+}
+.daily-challenge {
+    --daily-ink:  #5b21b6;
+    --daily-soft: #ede9fe;
+    --daily-line: #c4b5fd;
+}
+.daily-lesson {
+    --daily-ink:  #166534;
+    --daily-soft: #dcfce7;
+    --daily-line: #86efac;
+}
+.dark-mode .daily-problem,
+.dark-mode .daily-challenge {
+    --daily-ink:  #c4a5ff;
+    --daily-soft: #29213d;
+    --daily-line: #6d4b9e;
+}
+.dark-mode .daily-lesson {
+    --daily-ink:  #8be0b5;
+    --daily-soft: #183a32;
+    --daily-line: #2d6a50;
+}
 .daily-card:not([hidden]) {
     display: flex;
     flex-direction: column;
@@ -473,7 +550,6 @@
     gap: 14px;
     padding: clamp(18px, 3vw, 30px);
     border: 1px solid var(--daily-line);
-    border-top: 4px solid var(--daily-ink);
     border-radius: 10px;
     background: linear-gradient(120deg, var(--daily-soft), var(--home-surface));
 }

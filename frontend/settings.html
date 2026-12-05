@@ -4,188 +4,314 @@
     <script>!function(){var t=localStorage.getItem('atomo-schola-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark')document.documentElement.classList.add('dark-mode');}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atomo Schola</title>
+    <title>Settings - Atomo Schola</title>
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/components.css">
     <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/dropdown.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">    <style>
-        .settings-container {
-            max-width: 800px;
-            margin: 80px auto 40px;
-            padding: 20px;
-        }
-        .settings-header {
-            margin-bottom: 30px;
-        }
-        .settings-card {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-        }
-        .settings-card h3 {
-            margin-bottom: 20px;
-            color: #333;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s ease;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        .form-group small {
-            color: #666;
-            font-size: 14px;
-            margin-top: 4px;
-            display: block;
-        }
-        .btn-save {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.3s ease;
-        }
-        .btn-save:hover {
-            background: #5a67d8;
-            transform: translateY(-2px);
-        }
-        .btn-save:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-        .current-info {
-            background: #f8f9fa;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #667eea;
-        }
-        .current-info strong {
-            color: #333;
-        }
-        .success-message {
-            background: #d4edda;
-            color: #155724;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        .error-message {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-        .back-link:hover {
-            color: #5a67d8;
-        }
-    </style>
     <link rel="stylesheet" href="styles/search.css">
     <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="styles/site-header.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ── Local palette ── */
+        .st-page {
+            --st-bg:      #f5f6fa;
+            --st-paper:   #fff;
+            --st-soft:    #eceef5;
+            --st-ink:     #1a1d2e;
+            --st-muted:   #52576e;
+            --st-line:    #d0d3e4;
+            --st-accent:  #465fd1;
+            --st-success: #166534;
+            --st-success-soft: #dcfce7;
+            --st-error:   #991b1b;
+            --st-error-soft: #fee2e2;
+            background: var(--st-bg);
+            font-family: 'DM Sans', system-ui, sans-serif;
+            color: var(--st-ink);
+        }
+        .dark-mode .st-page {
+            color-scheme: dark;
+            --st-bg:      #13141e;
+            --st-paper:   #1a1c2a;
+            --st-soft:    #21243a;
+            --st-ink:     #e4e7f8;
+            --st-muted:   #8f94b8;
+            --st-line:    #2c3050;
+            --st-accent:  #8fa0f0;
+            --st-success: #4ade80;
+            --st-success-soft: #14532d33;
+            --st-error:   #f87171;
+            --st-error-soft: #7f1d1d33;
+        }
+
+        /* ── Shell ── */
+        .st-shell {
+            max-width: 680px;
+            margin: clamp(94px, 11vw, 130px) auto clamp(42px, 7vw, 80px);
+            padding-inline: clamp(16px, 4vw, 40px);
+        }
+
+        /* ── Hero ── */
+        .st-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 16px;
+            padding: clamp(22px, 4vw, 44px);
+            border: 1px solid var(--st-line);
+            border-radius: 16px;
+            background: linear-gradient(120deg, var(--st-paper), var(--st-soft));
+            margin-bottom: 28px;
+        }
+        .st-hero-title {
+            font: 650 clamp(1.8rem, 4vw, 2.6rem)/1.08 'Fraunces', Georgia, serif;
+            letter-spacing: -.04em;
+            color: var(--st-ink);
+            margin-bottom: 6px;
+        }
+        .st-hero-sub {
+            color: var(--st-muted);
+            font-size: .92rem;
+            margin: 0;
+        }
+        .st-hero-art {
+            display: grid;
+            place-items: center;
+            width: clamp(56px, 11vw, 90px);
+            aspect-ratio: 1;
+            border: 1px solid var(--st-line);
+            border-radius: 20%;
+            background: var(--st-paper);
+            color: var(--st-accent);
+            font-size: clamp(1.4rem, 4vw, 2.4rem);
+        }
+
+        /* ── Back link ── */
+        .st-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: .84rem;
+            font-weight: 700;
+            color: var(--st-accent);
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .st-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* ── Card ── */
+        .st-card {
+            border: 1px solid var(--st-line);
+            border-radius: 12px;
+            background: var(--st-paper);
+            padding: clamp(20px, 3vw, 32px);
+            margin-bottom: 16px;
+        }
+        .st-card-title {
+            font: 650 1rem/1.2 'Fraunces', Georgia, serif;
+            color: var(--st-ink);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 20px;
+        }
+        .st-card-title i { color: var(--st-accent); font-size: .9rem; }
+
+        /* ── Current info block ── */
+        .st-info-block {
+            background: var(--st-soft);
+            border: 1px solid var(--st-line);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .st-info-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .88rem;
+        }
+        .st-info-label {
+            color: var(--st-muted);
+            min-width: 60px;
+            font-weight: 600;
+        }
+        .st-info-value { color: var(--st-ink); }
+
+        /* ── Messages ── */
+        .st-msg {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: .88rem;
+            margin-bottom: 18px;
+            border: 1px solid;
+        }
+        .st-msg.visible { display: flex; }
+        .st-msg.success {
+            color: var(--st-success);
+            background: var(--st-success-soft);
+            border-color: color-mix(in srgb, var(--st-success) 25%, transparent);
+        }
+        .st-msg.error {
+            color: var(--st-error);
+            background: var(--st-error-soft);
+            border-color: color-mix(in srgb, var(--st-error) 25%, transparent);
+        }
+
+        /* ── Form fields ── */
+        .st-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+        .st-field-label {
+            font-size: .84rem;
+            font-weight: 700;
+            color: var(--st-ink);
+        }
+        .st-field-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--st-bg);
+            color: var(--st-ink);
+            border: 1.5px solid var(--st-line);
+            border-radius: 8px;
+            font: inherit;
+            font-size: .925rem;
+            transition: border-color .2s, box-shadow .2s;
+            box-sizing: border-box;
+        }
+        .st-field-input:focus {
+            outline: none;
+            border-color: var(--st-accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-accent) 12%, transparent);
+        }
+        .st-field-hint {
+            font-size: .78rem;
+            color: var(--st-muted);
+        }
+
+        /* ── Save button ── */
+        .st-btn-save {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: none;
+            background: var(--st-accent);
+            color: #fff;
+            font: inherit;
+            font-size: .9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+        }
+        .st-btn-save:hover { opacity: .88; transform: translateY(-1px); }
+        .st-btn-save:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        /* ── Password note ── */
+        .st-pw-note {
+            font-size: .88rem;
+            color: var(--st-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .st-hero { grid-template-columns: 1fr; }
+            .st-hero-art { display: none; }
+        }
+    </style>
 </head>
-<body>
-    <!-- Header -->
+<body class="st-page">
     <script src="scripts/site-header.js"></script>
 
-    <!-- Settings Content -->
-    <main class="settings-container">
-        <a href="#" class="back-link" id="backToProfileLink">
-            <i class="fas fa-arrow-left"></i>
-            Back to Profile
-        </a>
-        
-        <div class="settings-header">
-            <h1><i class="fas fa-cog"></i> Settings</h1>
-            <p>Manage your account preferences</p>
-        </div>
+    <main class="st-shell">
 
-        <!-- Account Settings -->
-        <div class="settings-card">
-            <h3><i class="fas fa-user-edit"></i> Account Information</h3>
-            
-            <div class="current-info">
-                <strong>Current Username:</strong> <span id="currentUsername">Loading...</span><br>
-                <strong>Email:</strong> <span id="currentEmail">Loading...</span><br>
-                <strong>Role:</strong> <span id="currentRole">Loading...</span>
+        <a href="#" class="st-back" id="backToProfileLink">
+            <i class="fas fa-arrow-left"></i> Back to Profile
+        </a>
+
+        <!-- Hero -->
+        <header class="st-hero">
+            <div>
+                <div class="st-hero-title">Settings</div>
+                <div class="st-hero-sub">Manage your account preferences</div>
+            </div>
+            <div class="st-hero-art" aria-hidden="true">
+                <i class="fas fa-cog"></i>
+            </div>
+        </header>
+
+        <!-- Account Information -->
+        <div class="st-card">
+            <div class="st-card-title">
+                <i class="fas fa-user-edit"></i> Account Information
             </div>
 
-            <div class="success-message" id="successMessage"></div>
-            <div class="error-message" id="errorMessage"></div>
-
-            <form id="updateNameForm">
-                <div class="form-group">
-                    <label for="newUsername">New Username</label>
-                    <input type="text" id="newUsername" name="username" placeholder="Enter new username" required>
-                    <small>Username must be at least 3 characters long and contain only letters, numbers, and underscores.</small>
+            <div class="st-info-block">
+                <div class="st-info-row">
+                    <span class="st-info-label">Username</span>
+                    <span class="st-info-value" id="currentUsername">Loading…</span>
                 </div>
-
-                <div class="form-group">
-                    <label for="firstName">First Name (Optional)</label>
-                    <input type="text" id="firstName" name="firstName" placeholder="Enter your first name">
+                <div class="st-info-row">
+                    <span class="st-info-label">Email</span>
+                    <span class="st-info-value" id="currentEmail">Loading…</span>
                 </div>
-
-                <div class="form-group">
-                    <label for="lastName">Last Name (Optional)</label>
-                    <input type="text" id="lastName" name="lastName" placeholder="Enter your last name">
+                <div class="st-info-row">
+                    <span class="st-info-label">Role</span>
+                    <span class="st-info-value" id="currentRole">Loading…</span>
                 </div>
+            </div>
 
-                <button type="submit" class="btn-save" id="saveBtn">
-                    <i class="fas fa-save"></i>
-                    Save Changes
+            <div class="st-msg success" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <span id="successText"></span>
+            </div>
+            <div class="st-msg error" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+
+            <form id="updateNameForm" novalidate>
+                <div class="st-field">
+                    <label class="st-field-label" for="newUsername">New Username</label>
+                    <input class="st-field-input" type="text" id="newUsername" name="username" placeholder="Enter new username" required>
+                    <span class="st-field-hint">At least 3 characters — letters, numbers and underscores only.</span>
+                </div>
+                <div class="st-field">
+                    <label class="st-field-label" for="firstName">First Name <span style="font-weight:400;color:var(--st-muted)">(optional)</span></label>
+                    <input class="st-field-input" type="text" id="firstName" name="firstName" placeholder="Enter your first name">
+                </div>
+                <div class="st-field">
+                    <label class="st-field-label" for="lastName">Last Name <span style="font-weight:400;color:var(--st-muted)">(optional)</span></label>
+                    <input class="st-field-input" type="text" id="lastName" name="lastName" placeholder="Enter your last name">
+                </div>
+                <button type="submit" class="st-btn-save" id="saveBtn">
+                    <i class="fas fa-save"></i> Save Changes
                 </button>
             </form>
         </div>
 
-        <!-- Password Settings -->
-        <div class="settings-card">
-            <h3><i class="fas fa-lock"></i> Password</h3>
-            <p style="color: #666; margin-bottom: 20px;">
-                For security reasons, password changes are not available in this demo version.
-                Contact your administrator if you need to change your password.
-            </p>
+        <!-- Password -->
+        <div class="st-card">
+            <div class="st-card-title">
+                <i class="fas fa-lock"></i> Password
+            </div>
+            <div class="st-pw-note">
+                For security reasons, password changes are not available in this version. Contact your administrator if you need to change your password.
+            </div>
         </div>
+
     </main>
 
     <script src="scripts/config.js"></script>
@@ -193,118 +319,85 @@
     <script src="scripts/search.js"></script>
     <script src="scripts/notifications.js"></script>
     <script src="scripts/theme.js"></script>
-    <script src="scripts/main.js"></script>    <script>
-        // Settings page functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            // Check authentication
+    <script src="scripts/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
             if (!window.API.isAuthenticated()) {
                 window.location.href = 'login.html';
                 return;
             }
-            
-            // Set back-to-profile link with current user's ID
+
             const currentUser = window.API.getUser();
-            if (currentUser && currentUser._id) {
+            if (currentUser?._id) {
                 document.getElementById('backToProfileLink').href = `public-profile.html?id=${currentUser._id}`;
             }
 
             loadCurrentInfo();
-            setupForm();
+            document.getElementById('updateNameForm').addEventListener('submit', handleUpdateProfile);
         });
 
         function loadCurrentInfo() {
-            const currentUser = window.API.getUser();
-            if (!currentUser) {
-                window.location.href = 'login.html';
-                return;
+            const u = window.API.getUser();
+            if (!u) { window.location.href = 'login.html'; return; }
+            document.getElementById('currentUsername').textContent = u.username;
+            document.getElementById('currentEmail').textContent    = u.email;
+            document.getElementById('currentRole').textContent     = u.userType.charAt(0).toUpperCase() + u.userType.slice(1);
+            document.getElementById('newUsername').value = u.username;
+            document.getElementById('firstName').value  = u.firstName || '';
+            document.getElementById('lastName').value   = u.lastName  || '';
+        }
+
+        function showMsg(type, text) {
+            const s = document.getElementById('successMessage');
+            const e = document.getElementById('errorMessage');
+            s.classList.remove('visible');
+            e.classList.remove('visible');
+            if (type === 'success') {
+                document.getElementById('successText').textContent = text;
+                s.classList.add('visible');
+            } else {
+                document.getElementById('errorText').textContent = text;
+                e.classList.add('visible');
             }
-
-            // Display current info
-            document.getElementById('currentUsername').textContent = currentUser.username;
-            document.getElementById('currentEmail').textContent = currentUser.email;
-            document.getElementById('currentRole').textContent = capitalizeFirst(currentUser.userType);
-
-            // Pre-fill form
-            document.getElementById('newUsername').value = currentUser.username;
-            document.getElementById('firstName').value = currentUser.firstName || '';
-            document.getElementById('lastName').value = currentUser.lastName || '';
         }
 
-        function setupForm() {
-            const form = document.getElementById('updateNameForm');
-            form.addEventListener('submit', handleUpdateProfile);
-        }
+        async function handleUpdateProfile(evt) {
+            evt.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
 
-        async function handleUpdateProfile(e) {
-            e.preventDefault();
-            
-            const saveBtn = document.getElementById('saveBtn');
-            const successMsg = document.getElementById('successMessage');
-            const errorMsg = document.getElementById('errorMessage');
-            
-            // Hide previous messages
-            successMsg.style.display = 'none';
-            errorMsg.style.display = 'none';
-            
-            // Disable button
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-            
             try {
-                const formData = new FormData(e.target);
-                const updateData = {
-                    username: formData.get('username').trim(),
-                    firstName: formData.get('firstName').trim(),
-                    lastName: formData.get('lastName').trim()
+                const fd = new FormData(evt.target);
+                const data = {
+                    username:  fd.get('username').trim(),
+                    firstName: fd.get('firstName').trim(),
+                    lastName:  fd.get('lastName').trim(),
                 };
 
-                // Validate username
-                if (updateData.username.length < 3) {
+                if (data.username.length < 3)
                     throw new Error('Username must be at least 3 characters long');
-                }
-
-                if (!/^[a-zA-Z0-9_]+$/.test(updateData.username)) {
+                if (!/^[a-zA-Z0-9_]+$/.test(data.username))
                     throw new Error('Username can only contain letters, numbers, and underscores');
-                }
 
-                // Update profile via API
-                const response = await window.API.users.updateProfile(updateData);
-                
-                if (response.success) {
-                    // Update stored user data
-                    const currentUser = window.API.getUser();
-                    const updatedUser = { ...currentUser, ...updateData };
-                    localStorage.setItem('user', JSON.stringify(updatedUser));
-                    
-                    // Show success message
-                    successMsg.textContent = 'Profile updated successfully!';
-                    successMsg.style.display = 'block';
-                    
-                    // Update current info display
-                    loadCurrentInfo();
-                    
-                    // Refresh navigation to show new username
-                    if (window.renderAuthenticatedNav) {
-                        window.renderAuthenticatedNav();
-                    }
-                }
-            } catch (error) {
-                errorMsg.textContent = error.message;
-                errorMsg.style.display = 'block';
+                const res = await window.API.users.updateProfile(data);
+                if (!res.success) throw new Error(res.message || 'Update failed');
+
+                const updated = { ...window.API.getUser(), ...data };
+                localStorage.setItem('user', JSON.stringify(updated));
+                showMsg('success', 'Profile updated successfully!');
+                loadCurrentInfo();
+                if (window.renderAuthenticatedNav) window.renderAuthenticatedNav();
+            } catch (err) {
+                showMsg('error', err.message);
             } finally {
-                // Re-enable button
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
             }
         }
-
-        function capitalizeFirst(str) {
-            return str.charAt(0).toUpperCase() + str.slice(1);
-        }
     </script>
-    <!-- Footer -->
+
     <div id="site-footer"></div>
     <script src="scripts/footer.js"></script>
 </body>
 </html>
-
