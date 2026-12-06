@@ -61,34 +61,58 @@
             <div class="events-detail-nav">
                 <a href="events.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> All events</a>
                 <div>
+                    <a class="events-button events-primary events-voting-link" id="openEventVoting" hidden>Open voting page</a>
                     <button type="button" class="events-button" id="editEvent" hidden>Edit event</button>
                     <button type="button" class="events-button events-delete" id="deleteEvent" hidden>Delete event</button>
                 </div>
             </div>
             <p class="events-state" id="eventDetailStatus" role="status">Loading event…</p>
             <article class="events-article" id="eventArticle" hidden>
-                <header class="events-article-head">
-                    <div class="events-labels">
-                        <span class="events-category" id="eventArticleType"></span>
-                        <span id="eventArticleStatus"></span>
+                <header class="event-detail-hero">
+                    <div class="event-detail-intro">
+                        <div class="events-labels">
+                            <span class="events-category" id="eventArticleType"></span>
+                            <span id="eventArticleStatus"></span>
+                        </div>
+                        <h1 id="eventArticleTitle"></h1>
+                        <p id="eventArticleSummary"></p>
                     </div>
-                    <h1 id="eventArticleTitle"></h1>
-                    <p id="eventArticleSummary"></p>
+                    <img id="eventArticleCover" class="events-article-cover" alt="" hidden>
                 </header>
-                <img id="eventArticleCover" class="events-article-cover" alt="" hidden>
-                <div class="events-article-layout">
-                    <div id="eventArticleBody" class="events-article-body"></div>
+                <div class="event-detail-grid">
                     <aside class="events-facts" aria-labelledby="eventFactsTitle">
                         <h2 id="eventFactsTitle">Event details</h2>
                         <dl id="eventFacts"></dl>
                         <a class="events-button" id="eventRegistration" target="_blank" rel="noopener noreferrer" hidden>Organizer registration page <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
                     </aside>
+                    <div class="event-detail-main">
+                        <div id="eventArticleBody" class="events-article-body"></div>
+                        <section class="event-documents" id="eventDocuments" aria-labelledby="eventDocumentsTitle" hidden>
+                            <h2 id="eventDocumentsTitle">Documents</h2>
+                            <ul id="eventDocumentList"></ul>
+                        </section>
+                        <section class="event-attendance" aria-labelledby="attendeeHeading">
+                            <div class="event-attendance-head">
+                                <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
+                                <button class="events-button events-primary" id="joinEvent" type="button">Join event</button>
+                            </div>
+                            <fieldset id="eventPositions" hidden><legend>Registration positions</legend></fieldset>
+                            <ul id="eventAttendees"></ul>
+                            <p id="attendanceMessage" role="status"></p>
+                        </section>
+                    </div>
                 </div>
-                <section class="event-documents" id="eventDocuments" aria-labelledby="eventDocumentsTitle" hidden>
-                    <h2 id="eventDocumentsTitle">Documents</h2>
-                    <ul id="eventDocumentList"></ul>
-                </section>
-                <section class="event-documents event-rating" id="eventRating" aria-labelledby="ratingTitle" hidden>
+            </article>
+        </div>
+        <div id="eventVotingPage" hidden>
+            <nav class="events-detail-nav" aria-label="Event navigation">
+                <a class="events-button events-back-button" id="backToEvent"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to event</a>
+            </nav>
+            <header class="events-article-head">
+                <h1 id="eventVotingTitle">Event voting</h1>
+            </header>
+            <p class="events-state" id="eventVotingStatus" role="status">Loading voting&hellip;</p>
+                <section class="event-rating events-article events-voting-panel" id="eventRating" aria-labelledby="ratingTitle" hidden>
                     <div class="event-attendance-head">
                         <h2 id="ratingTitle">Event voting</h2>
                         <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
@@ -107,16 +131,6 @@
                         </table>
                     </div>
                 </section>
-                <section class="event-attendance" aria-labelledby="attendeeHeading">
-                    <div class="event-attendance-head">
-                        <h2 id="attendeeHeading">Participants <span id="participantCount"></span></h2>
-                        <button class="events-button events-primary" id="joinEvent" type="button">Join event</button>
-                    </div>
-                    <fieldset id="eventPositions" hidden><legend>Registration positions</legend></fieldset>
-                    <ul id="eventAttendees"></ul>
-                    <p id="attendanceMessage" role="status"></p>
-                </section>
-            </article>
         </div>
     </main>
 

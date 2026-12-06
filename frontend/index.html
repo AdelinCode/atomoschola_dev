@@ -83,6 +83,17 @@
                         </div>
                     </a>
                 </nav>
+                <footer class="home-event-card" aria-label="Events">
+                    <time class="home-event-date" id="homeEventDate" hidden><strong></strong><span></span></time>
+                    <div class="home-event-copy">
+                        <span class="home-event-status" id="homeEventStatus" hidden></span>
+                        <h2 id="homeEventTitle">Events calendar</h2>
+                        <p id="homeEventMeta" hidden></p>
+                    </div>
+                    <a id="homeEventLink" class="home-event-link" href="events.html">
+                        <span>View events</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </footer>
             </section>
 
             <section class="home-section" id="categories" aria-label="Browse categories">
@@ -227,6 +238,7 @@
     <script src="scripts/theme.js"></script>
     <script src="scripts/main.js"></script>
     <script src="scripts/daily-pick.js"></script>
+    <script src="scripts/home-events.js"></script>
     <script>
     // ── Hero canvas animation ─────────────────────────────────────────
     (function () {

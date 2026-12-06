@@ -12,7 +12,9 @@
     const dialog = byId('eventEditor');
     const form = byId('eventForm');
     const fields = form.elements;
-    const eventId = new URLSearchParams(window.location.search).get('id');
+    const params = new URLSearchParams(window.location.search);
+    const eventId = params.get('id');
+    const votingPage = params.get('view') === 'vote';
     let events = [];
     let selectedEvent;
     let saving = false;
@@ -185,11 +187,14 @@
         const revision = ratingRevision;
         try {
             const result = await api.rating(eventId);
-            if (revision === ratingRevision) renderRating(result.data);
+            if (revision === ratingRevision) {
+                renderRating(result.data);
+                byId('eventVotingStatus').hidden = result.data.enabled;
+                if (!result.data.enabled) byId('eventVotingStatus').textContent = 'Voting is disabled for this event.';
+            }
         } catch (error) {
             if (revision === ratingRevision && !rating) {
-                byId('eventRating').hidden = false;
-                byId('ratingError').textContent = error.message;
+                byId('eventVotingStatus').textContent = error.message;
             }
         } finally {
             ratingBusy = false;
@@ -442,21 +447,31 @@
         ? api.permissions().then(result => result.data.canManage).catch(() => false)
         : Promise.resolve(false);
 
-    if (eventId) {
+    if (eventId && votingPage) {
+        byId('eventsDirectory').hidden = true;
+        byId('eventVotingPage').hidden = false;
+        byId('backToEvent').href = articleUrl(eventId);
+        Promise.all([api.get(eventId), permissions]).then(([result, canManage]) => {
+            canManageRating = canManage;
+            byId('eventVotingTitle').textContent = result.data.title;
+            document.title = result.data.title + ' - Event voting';
+            refreshRating();
+            setInterval(refreshRating, 5000);
+        }).catch(error => { byId('eventVotingStatus').textContent = error.message; });
+    } else if (eventId) {
         byId('eventsDirectory').hidden = true;
         byId('eventDetails').hidden = false;
         api.get(eventId).then(result => {
             renderArticle(result.data);
+            if (result.data.ratingEnabled) {
+                const link = byId('openEventVoting');
+                link.href = articleUrl(eventId) + '&view=vote';
+                link.hidden = false;
+            }
             permissions.then(canManage => {
-                canManageRating = canManage;
-                if (rating) renderRating(rating);
                 byId('editEvent').hidden = !canManage;
                 byId('deleteEvent').hidden = !canManage;
             });
-            if (result.data.ratingEnabled) {
-                refreshRating();
-                setInterval(refreshRating, 5000);
-            }
         }).catch(error => { byId('eventDetailStatus').textContent = error.message; });
     } else {
         permissions.then(canManage => { byId('createEvent').hidden = !canManage; });
