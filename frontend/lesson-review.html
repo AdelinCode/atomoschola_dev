@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <script>!function(){var t=localStorage.getItem('atomo-schola-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark')document.documentElement.classList.add('dark-mode');}();</script>
@@ -13,107 +13,44 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.quilljs.com/1.3.6/quill.snow.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <style>
-        .review-container { max-width: 1100px; margin: 90px auto 60px; padding: 0 20px; }
-        .review-tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 2px solid var(--border-primary); }
-        .review-tab {
-            padding: 10px 22px; border: none; background: none; font-size: 15px;
-            font-weight: 600; cursor: pointer; color: var(--text-secondary);
-            border-bottom: 3px solid transparent; margin-bottom: -2px;
-            transition: color 0.2s, border-color 0.2s;
-        }
-        .review-tab.active { color: var(--text-primary); border-bottom-color: #17a2b8; }
-        .review-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-primary);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 20px;
-            transition: box-shadow 0.2s;
-        }
-        .review-card:hover { box-shadow: 0 4px 16px var(--shadow-light); }
-        .review-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 12px; }
-        .review-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
-        .review-meta { font-size: 13px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 12px; }
-        .review-meta span { display: flex; align-items: center; gap: 5px; }
-        .status-badge {
-            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
-            white-space: nowrap;
-        }
-        .status-under_review { background: #fff3cd; color: #856404; }
-        .status-published     { background: #d4edda; color: #155724; }
-        .status-rejected      { background: #f8d7da; color: #721c24; }
-        .panel-info { display: flex; align-items: center; gap: 8px; margin: 14px 0; font-size: 14px; color: var(--text-secondary); }
-        .panel-bar { flex: 1; height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden; }
-        .panel-bar-fill { height: 100%; background: #17a2b8; border-radius: 3px; transition: width 0.3s; }
-        .vote-bar { display: flex; gap: 4px; margin: 8px 0; }
-        .vote-slot { height: 8px; flex: 1; border-radius: 4px; background: var(--bg-tertiary); }
-        .vote-slot.yes { background: #28a745; }
-        .vote-slot.no  { background: #dc3545; }
-        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-        .btn-join    { background: #17a2b8; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-leave   { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-primary); padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; }
-        .btn-vote-yes  { background: #28a745; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-vote-no   { background: #dc3545; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-open-vote { background: #6f42c1; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-staff-approve { background: #28a745; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-staff-reject  { background: #dc3545; color: white; border: none; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .lesson-description { color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
-        .session-box { background: var(--bg-tertiary); border-radius: 8px; padding: 14px; margin-top: 14px; }
-        .session-box-title { font-weight: 700; font-size: 14px; color: var(--text-primary); margin-bottom: 10px; }
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
-        .empty-state i { font-size: 48px; margin-bottom: 16px; color: var(--border-secondary); }
-        .discord-note { background: #5865F222; border: 1px solid #5865F2; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-        .discord-note i { color: #5865F2; font-size: 18px; flex-shrink: 0; }
-        .badge-translation { background: #fd7e14; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-        .translation-info { background: var(--bg-tertiary); border-left: 3px solid #fd7e14; border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 13px; color: var(--text-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-        .review-edit-overlay { position: fixed; inset: 0; z-index: 2000; background: #0009; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .review-edit-overlay[hidden] { display: none; }
-        .review-edit-dialog { background: var(--bg-secondary); color: var(--text-primary); border-radius: 12px; padding: 24px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; }
-        .review-edit-dialog label { display: block; font-weight: 600; margin: 16px 0 6px; }
-        .review-edit-dialog input, .review-edit-dialog textarea, .review-edit-dialog select { width: 100%; padding: 10px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-primary); border-radius: 6px; }
-        #submissionEditor { min-height: 240px; }
-        .review-edit-attachment { border: 1px solid var(--border-primary); border-radius: 8px; padding: 12px; margin: 10px 0; }
-        .review-edit-dialog button:disabled { opacity: 0.6; cursor: not-allowed; }
-        #submissionEditError { color: #dc3545; margin-top: 12px; }
-        .submission-preview { margin: auto; width: min(900px, calc(100% - 32px)); border: 1px solid var(--border-primary); max-height: 88vh; }
-        .submission-preview::backdrop { background: #0009; }
-        .submission-preview-header { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 16px; }
-        .submission-preview-header h2, .submission-preview .ql-editor { overflow-wrap: anywhere; }
-        .submission-preview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border-primary); border-radius: 8px; background: var(--bg-tertiary); }
-        .submission-preview-details[hidden] { display: none; }
-        .submission-preview-details dt { font-weight: 700; }
-        .submission-preview-details dd { margin: 2px 0 0; color: var(--text-secondary); overflow-wrap: anywhere; }
-        .submission-preview-description { grid-column: 1 / -1; }
-        .submission-preview .ql-editor { padding: 12px 0; }
-        .submission-preview .ql-editor iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-        .submission-preview-attachments { margin-top: 16px; }
-        .submission-preview-attachments ul { padding-inline-start: 24px; overflow-wrap: anywhere; }
-    </style>
+
     <link rel="stylesheet" href="styles/search.css">
     <link rel="stylesheet" href="styles/site-header.css">
+    <link rel="stylesheet" href="styles/lesson-review.css">
 </head>
-<body>
+<body class="review-page">
 <script src="scripts/site-header.js"></script>
 
 <main class="review-container">
-    <h1 style="margin-bottom:8px;"><i class="fas fa-clipboard-check" style="color:#17a2b8;"></i> Lesson Review Dashboard</h1>
-    <p style="color:var(--text-secondary); margin-bottom:24px;">Prototype lessons awaiting peer review. Join a panel, discuss, and vote.</p>
+    <header class="review-hero">
+        <div>
+            <h1>Lesson Review Dashboard</h1>
+            <p>Join a review panel, discuss draft lessons, and vote on publication.</p>
+        </div>
+        <div class="review-queue-count">
+            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+            <div><strong id="countUnderReview">—</strong><span>Lessons under review</span></div>
+        </div>
+    </header>
 
-    <div class="review-tabs">
-        <button class="review-tab active" onclick="switchTab('under_review', this)">
-            <i class="fas fa-clock"></i> Under Review <span id="countUnderReview" style="background:#17a2b8;color:white;border-radius:10px;padding:2px 8px;font-size:11px;margin-left:6px;">0</span>
-        </button>
-        <button class="review-tab" onclick="switchTab('mine', this)">
-            <i class="fas fa-user"></i> My Submissions
-        </button>
-        <button class="review-tab" id="tabAll" style="display:none;" onclick="switchTab('all', this)">
-            <i class="fas fa-list"></i> All (Staff)
-        </button>
-    </div>
-
-    <div id="reviewList">
-        <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div>
+    <div class="review-workspace">
+        <nav class="review-tabs" aria-label="Review views">
+            <button type="button" class="review-tab active" aria-pressed="true" onclick="switchTab('under_review', this)">
+                <i class="fas fa-clock" aria-hidden="true"></i> Under Review
+            </button>
+            <button type="button" class="review-tab" aria-pressed="false" onclick="switchTab('mine', this)">
+                <i class="fas fa-user" aria-hidden="true"></i> My Submissions
+            </button>
+            <button type="button" class="review-tab" id="tabAll" aria-pressed="false" hidden onclick="switchTab('all', this)">
+                <i class="fas fa-list" aria-hidden="true"></i> All (Staff)
+            </button>
+        </nav>
+        <section class="review-queue" aria-labelledby="reviewQueueTitle">
+            <h2 id="reviewQueueTitle">Under Review</h2>
+            <div id="reviewList" class="review-list">
+                <div class="review-empty" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Loading lessons…</p></div>
+            </div>
+        </section>
     </div>
 </main>
 
@@ -139,22 +76,21 @@
     <section class="review-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="submissionEditHeading">
         <h2 id="submissionEditHeading">Edit submission</h2>
         <form id="submissionEditForm">
-            <label for="submissionTitle">Title</label>
-            <input id="submissionTitle" required>
-            <label for="submissionSlug">Slug</label>
-            <input id="submissionSlug" required>
-            <label for="submissionDescription">Description</label>
-            <textarea id="submissionDescription" rows="3" required></textarea>
-            <label for="submissionLanguage">Language</label>
-            <input id="submissionLanguage" required>
-            <label for="submissionLevel">Level</label>
-            <select id="submissionLevel">
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-            </select>
-            <label for="submissionTags">Tags (separated by commas)</label>
-            <input id="submissionTags">
+            <div class="submission-fields">
+                <div><label for="submissionTitle">Title</label><input id="submissionTitle" required></div>
+                <div><label for="submissionSlug">Slug</label><input id="submissionSlug" required></div>
+                <div class="submission-field-wide"><label for="submissionDescription">Description</label><textarea id="submissionDescription" rows="3" required></textarea></div>
+                <div><label for="submissionLanguage">Language</label><input id="submissionLanguage" required></div>
+                <div>
+                    <label for="submissionLevel">Level</label>
+                    <select id="submissionLevel">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="submission-field-wide"><label for="submissionTags">Tags (separated by commas)</label><input id="submissionTags"></div>
+            </div>
             <div id="submissionTextGroup">
                 <label>Content</label>
                 <div id="submissionEditor"></div>
@@ -163,11 +99,11 @@
                 <label for="submissionVideoUrl">YouTube video URL</label>
                 <input id="submissionVideoUrl" type="url">
             </div>
-            <h3 style="margin-top:20px;">Attachments</h3>
+            <h3 class="submission-attachment-title">Attachments</h3>
             <div id="submissionAttachments"></div>
             <button type="button" class="btn-leave" id="submissionAddAttachment">Add attachment</button>
             <p id="submissionEditError" role="alert"></p>
-            <div class="actions">
+            <div class="review-actions">
                 <button type="submit" class="btn-join" id="submissionSave">Save changes</button>
                 <button type="button" class="btn-leave" id="submissionCancel">Cancel</button>
             </div>
@@ -195,31 +131,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     const allowed = ['editor','creator','staff','owner'];
     if (!allowed.includes(lrCurrentUser.userType)) {
         document.querySelector('.review-container').innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-lock"></i>
-                <h3>Access Denied</h3>
+            <div class="review-empty">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+                <h1>Access Denied</h1>
                 <p>You need at least Editor rank to access this dashboard.</p>
             </div>`;
         return;
     }
 
     if (['staff','owner'].includes(lrCurrentUser.userType)) {
-        document.getElementById('tabAll').style.display = '';
+        document.getElementById('tabAll').hidden = false;
     }
 
     await loadReviews('under_review');
 });
 
 function switchTab(tab, el) {
-    document.querySelectorAll('.review-tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
+    document.querySelectorAll('.review-tab').forEach(button => {
+        button.classList.toggle('active', button === el);
+        button.setAttribute('aria-pressed', String(button === el));
+    });
+    document.getElementById('reviewQueueTitle').textContent = el.textContent.trim();
     currentTab = tab;
     loadReviews(tab);
 }
 
 async function loadReviews(tab) {
     const list = document.getElementById('reviewList');
-    list.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div>';
+    list.innerHTML = '<div class="review-empty" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Loading lessons…</p></div>';
 
     try {
         const url = tab === 'mine'
@@ -232,16 +171,25 @@ async function loadReviews(tab) {
 
         const reviews = data.data;
         if (tab === 'under_review') document.getElementById('countUnderReview').textContent = reviews.length;
+        if (tab !== currentTab) return;
 
         if (!reviews.length) {
-            list.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><p>No lessons here yet.</p></div>`;
+            list.innerHTML = '<div class="review-empty" role="status"><i class="fas fa-inbox" aria-hidden="true"></i><p>No lessons here yet.</p></div>';
             return;
         }
 
         list.innerHTML = reviews.map(r => renderCard(r)).join('');
     } catch (e) {
-        list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error: ${e.message}</p></div>`;
+        if (tab !== currentTab) return;
+        list.innerHTML = '<div class="review-empty" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><p></p></div>';
+        list.querySelector('p').textContent = 'Could not load lessons. ' + e.message;
     }
+}
+
+function reviewText(value) {
+    const element = document.createElement('span');
+    element.textContent = value;
+    return element.innerHTML;
 }
 
 function renderCard(r) {
@@ -271,28 +219,28 @@ function renderCard(r) {
         }).join('');
 
         sessionHtml = `
-            <div class="session-box">
-                <div class="session-box-title"><i class="fas fa-vote-yea" style="color:#6f42c1;"></i> Vote Session Open</div>
-                <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">
-                    ${yes} YES � ${no} NO � ${total}/${panelSize} voted � Need 7 YES to approve
-                </div>
-                <div class="vote-bar">${slots}</div>
+            <section class="session-box">
+                <h4 class="session-box-title"><i class="fas fa-vote-yea" aria-hidden="true"></i> Vote session open</h4>
+                <div class="review-vote-totals"><span>${yes} yes</span><span>${no} no</span><span>${total}/${panelSize} voted</span></div>
+                <div class="vote-bar" aria-hidden="true">${slots}</div>
+                <p>7 yes votes needed to approve.</p>
                 ${inPanel && !myVote ? `
-                    <div style="display:flex; gap:10px; margin-top:10px;">
+                    <div class="review-vote-actions">
                         <button class="btn-vote-yes" onclick="castVote('${r._id}','${openSession._id}','yes')"><i class="fas fa-check"></i> Yes</button>
                         <button class="btn-vote-no"  onclick="castVote('${r._id}','${openSession._id}','no')"><i class="fas fa-times"></i> No</button>
                     </div>
-                ` : inPanel && myVote ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:8px;"><i class="fas fa-check-circle"></i> You voted <strong>${myVote.vote.toUpperCase()}</strong></div>` : ''}
-            </div>`;
+                ` : inPanel && myVote ? `<p class="review-vote-receipt"><i class="fas fa-check-circle" aria-hidden="true"></i> You voted <strong>${reviewText(myVote.vote.toUpperCase())}</strong></p>` : ''}
+            </section>`;
     }
 
     // Last rejected session summary
     const lastRejected = [...(r.voteSessions || [])].reverse().find(s => s.status === 'rejected');
     if (!openSession && lastRejected) {
-        sessionHtml = `<div class="session-box" style="border-left:3px solid #dc3545;">
-            <div class="session-box-title" style="color:#dc3545;"><i class="fas fa-times-circle"></i> Last Vote: Rejected</div>
-            <div style="font-size:13px;color:var(--text-secondary);">${lastRejected.yesCount} YES � ${lastRejected.noCount} NO � Discussion can continue.</div>
-        </div>`;
+        sessionHtml = `<section class="session-box session-rejected">
+            <h4 class="session-box-title"><i class="fas fa-times-circle" aria-hidden="true"></i> Last vote rejected</h4>
+            <div class="review-vote-totals"><span>${lastRejected.yesCount} yes</span><span>${lastRejected.noCount} no</span></div>
+            <p>Discussion can continue.</p>
+        </section>`;
     }
 
     const actions = [
@@ -317,45 +265,42 @@ function renderCard(r) {
     }
 
     return `
-    <div class="review-card" id="card-${r._id}">
-        <div class="review-card-header">
-            <div style="flex:1;">
-                <div class="review-title">${ld.title || 'Untitled'}</div>
-                <div class="review-meta">
-                    <span><i class="fas fa-user"></i> ${creatorName}</span>
-                    <span><i class="fas fa-tag"></i> ${ld.type || 'text'}</span>
-                    <span><i class="fas fa-calendar"></i> ${new Date(r.createdAt).toLocaleDateString()}</span>
-                    <span><i class="fas fa-language"></i> ${capLang(ld.language)}</span>
-                    <span><i class="fas fa-signal"></i> ${ld.level || '�'}</span>
+    <article class="review-card" id="card-${r._id}">
+        <header class="review-card-header">
+            <h3 class="review-title">${reviewText(ld.title || 'Untitled')}</h3>
+            <span class="status-badge status-${r.status}">${r.status.replace('_', ' ')}</span>
+        </header>
+        <div class="review-card-body">
+            <div class="review-card-copy">
+                <ul class="review-meta">
+                    <li><i class="fas fa-user" aria-hidden="true"></i> ${reviewText(creatorName)}</li>
+                    <li><i class="fas fa-tag" aria-hidden="true"></i> ${reviewText(ld.type || 'text')}</li>
+                    <li><i class="fas fa-calendar" aria-hidden="true"></i> ${new Date(r.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</li>
+                    <li><i class="fas fa-language" aria-hidden="true"></i> ${reviewText(capLang(ld.language))}</li>
+                    <li><i class="fas fa-signal" aria-hidden="true"></i> ${reviewText(ld.level || '—')}</li>
+                </ul>
+                ${r.isTranslation ? `
+                <div class="translation-info">
+                    <span class="badge-translation"><i class="fas fa-language" aria-hidden="true"></i> Translation</span>
+                    <span><strong>${reviewText(capLang(r.originalLessonId?.language))}</strong> → <strong>${reviewText(capLang(r.targetLanguage))}</strong></span>
+                    ${r.originalLessonId ? `<a href="lesson.html?id=${encodeURIComponent(r.originalLessonId._id || r.originalLessonId)}" target="_blank" rel="noopener">View original lesson <span aria-hidden="true">↗</span></a>` : ''}
+                </div>` : ''}
+                ${ld.description ? `<p class="lesson-description">${reviewText(ld.description)}</p>` : ''}
+                <div class="discord-note">
+                    <i class="fab fa-discord" aria-hidden="true"></i>
+                    <span>Discussion happens on the platform Discord server in a private channel coordinated by the creator.</span>
                 </div>
             </div>
-        <span class="status-badge status-${r.status}">${r.status.replace('_',' ')}</span>
+            <div class="review-card-progress">
+                <div class="panel-info">
+                    <div><i class="fas fa-users" aria-hidden="true"></i> Review panel <strong>${panelSize}/9</strong></div>
+                    <progress class="panel-bar" value="${panelSize}" max="9" aria-label="Review panel occupancy"></progress>
+                </div>
+                ${sessionHtml}
+            </div>
         </div>
-
-    ${r.isTranslation ? `
-    <div class="translation-info">
-        <span class="badge-translation"><i class="fas fa-language"></i> TRANSLATION</span>
-        <span><i class="fas fa-arrow-right" style="color:#fd7e14;"></i> Language: <strong>${capLang(r.originalLessonId?.language)}</strong> → <strong>${capLang(r.targetLanguage)}</strong></span>
-        ${r.originalLessonId ? `<a href="lesson.html?id=${r.originalLessonId._id || r.originalLessonId}" target="_blank" style="color:#fd7e14; font-weight:600;">View original lesson →</a>` : ''}
-    </div>` : ''}
-
-    ${ld.description ? `<p class="lesson-description">${ld.description}</p>` : ''}
-
-        <div class="panel-info">
-            <i class="fas fa-users" style="color:#17a2b8;"></i>
-            <span>Review Panel: <strong>${panelSize}/9</strong></span>
-            <div class="panel-bar"><div class="panel-bar-fill" style="width:${(panelSize/9)*100}%;"></div></div>
-        </div>
-
-        ${sessionHtml}
-
-        <div class="discord-note">
-            <i class="fab fa-discord"></i>
-            Discussion happens on the platform Discord server in a private channel coordinated by the creator.
-        </div>
-
-        ${actions.length ? `<div class="actions">${actions.join('')}</div>` : ''}
-    </div>`;
+        <footer class="review-actions">${actions.join('')}</footer>
+    </article>`;
 }
 
 async function togglePanel(reviewId) {
