@@ -176,7 +176,7 @@
         action.textContent = active ? 'Close round ' + data.rounds.length : 'Start round ' + (data.rounds.length + 1);
         renderRoundControls(data, active);
         byId('ratingStatus').textContent = !active ? 'Voting is closed.' : round.voted ? 'Your scores were saved.'
-            : signedIn ? 'Round ' + data.rounds.length + ' is open. Choose Neutral (0 points) or a score from 1 to 10 for each team.' : 'Sign in to vote.';
+            : signedIn ? 'Round ' + data.rounds.length + ' is open. Choose Neutral (0 points) or a score from 1 to 10 for at least one team.' : 'Sign in to vote.';
         const ballot = byId('ratingBallot');
         ballot.hidden = !active || !signedIn || round.voted;
         if (!ballot.hidden && ballot.dataset.roundId !== round.id) {
@@ -185,8 +185,7 @@
                 const label = document.createElement('label');
                 label.textContent = team;
                 const select = document.createElement('select');
-                select.required = true;
-                select.add(new Option('Choose a score', ''));
+                select.add(new Option('Skip this team', ''));
                 select.add(new Option('Neutral (0 points)', '0'));
                 for (let score = 1; score <= 10; score++) select.add(new Option(score, score));
                 label.append(select);
@@ -291,8 +290,12 @@
     });
     byId('ratingBallot').addEventListener('submit', event => {
         event.preventDefault();
-        if (!event.currentTarget.reportValidity()) return;
-        const scores = Array.from(byId('ratingScores').querySelectorAll('select'), select => Number(select.value));
+        const scores = Array.from(byId('ratingScores').querySelectorAll('select'),
+            select => select.value === '' ? null : Number(select.value));
+        if (scores.every(score => score === null)) {
+            byId('ratingError').textContent = 'Choose a score or Neutral for at least one team.';
+            return;
+        }
         updateRating('vote', { roundId: event.currentTarget.dataset.roundId, scores }, event.submitter || event.currentTarget.querySelector('button'));
     });
 
