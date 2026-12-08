@@ -27,6 +27,7 @@ const eventSchema = new mongoose.Schema({
   coverUrl: { type: String, maxlength: 2048 },
   registrationUrl: { type: String, maxlength: 2048 },
   ratingEnabled: { type: Boolean, default: false },
+  ratingGuestAllowed: { type: Boolean, default: false },
   ratingTeams: [{ type: String, trim: true, required: true, maxlength: 80 }],
   ratingRounds: [{
     openedAt: { type: Date, required: true },
@@ -34,6 +35,7 @@ const eventSchema = new mongoose.Schema({
     ballots: [{
       _id: false,
       user: mongoose.Schema.Types.ObjectId,
+      guestKey: String,
       scores: [Number]
     }]
   }],

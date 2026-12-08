@@ -38,6 +38,17 @@
         return 'events.html?id=' + encodeURIComponent(id);
     }
 
+    function guestVotingToken(create = false) {
+        if (window.API.isAuthenticated()) return;
+        const key = 'event-voter:' + eventId.toLowerCase();
+        const token = localStorage.getItem(key);
+        if (token || !create) return token;
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const newToken = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(key, newToken);
+        return newToken;
+    }
+
     function fillList() {
         const now = Date.now();
         const period = byId('eventPeriod').value;
@@ -174,16 +185,18 @@
         const round = data.rounds.at(-1);
         const active = round && !round.closed;
         const signedIn = window.API.isAuthenticated();
+        const canVote = signedIn || data.guestAllowed;
         const action = byId('ratingRoundAction');
         action.hidden = !canManageRating;
         byId('createVotingQr').hidden = !canManageRating;
-        byId('signInToVote').hidden = signedIn;
+        byId('signInToVote').hidden = canVote;
         action.textContent = active ? 'Close round ' + data.rounds.length : 'Start round ' + (data.rounds.length + 1);
         renderRoundControls(data, active);
         byId('ratingStatus').textContent = !active ? 'Voting is closed.' : round.voted ? 'Your scores were saved.'
-            : signedIn ? 'Round ' + data.rounds.length + ' is open. Choose Neutral (0 points) or a score from 1 to 10 for at least one team.' : 'Voting is open.';
+            : canVote ? 'Round ' + data.rounds.length + ' is open. ' + (signedIn ? '' : 'Voting as a guest. ') +
+                'Choose Neutral (0 points) or a score from 1 to 10 for at least one team.' : 'Voting is open.';
         const ballot = byId('ratingBallot');
-        ballot.hidden = !active || !signedIn || round.voted;
+        ballot.hidden = !active || !canVote || round.voted;
         if (!ballot.hidden && ballot.dataset.roundId !== round.id) {
             ballot.dataset.roundId = round.id;
             byId('ratingScores').replaceChildren(...data.teams.map(team => {
@@ -323,7 +336,7 @@
         ratingBusy = true;
         const revision = ratingRevision;
         try {
-            const result = await api.rating(eventId);
+            const result = await api.rating(eventId, guestVotingToken());
             if (revision === ratingRevision) {
                 renderRating(result.data);
                 byId('eventVotingStatus').hidden = result.data.enabled;
@@ -348,7 +361,8 @@
         message.textContent = '';
         feedback.textContent = '';
         try {
-            renderRating((await api.updateRating(eventId, action, data)).data);
+            const guestToken = action === 'vote' && rating.guestAllowed ? guestVotingToken(true) : undefined;
+            renderRating((await api.updateRating(eventId, action, data, guestToken)).data);
             feedback.textContent = successMessage;
         } catch (error) {
             message.textContent = error.message;
@@ -533,6 +547,7 @@
         const locked = Boolean(event?.ratingRoundCount || rating?.rounds.length);
         byId('enableEventRating').checked = Boolean(event?.ratingEnabled);
         byId('enableEventRating').disabled = locked;
+        byId('allowGuestVoting').checked = Boolean(event?.ratingGuestAllowed);
         byId('eventRatingTeams').hidden = !event?.ratingEnabled;
         byId('addEventTeam').hidden = locked;
         byId('eventTeamsLocked').hidden = !locked;
@@ -561,6 +576,7 @@
         if (saving) return;
         const data = Object.fromEntries(new FormData(form));
         data.ratingEnabled = byId('enableEventRating').checked;
+        data.ratingGuestAllowed = byId('allowGuestVoting').checked;
         data.ratingTeams = Array.from(byId('eventTeamRows').querySelectorAll('input'), input => input.value.trim()).filter(Boolean);
         data.attachments = Array.from(byId('eventDocumentRows').children, row => ({
             name: row.querySelector('.event-document-name').value.trim(),

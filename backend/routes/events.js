@@ -1,5 +1,5 @@
 import express from 'express';
-import { randomBytes, createHmac } from 'node:crypto';
+import { randomBytes, createHash, createHmac } from 'node:crypto';
 import mongoose from 'mongoose';
 import Event, { eventFormats, eventTypes, eventQualifications } from '../models/Event.js';
 import { protect, authorize } from '../middleware/auth.js';
@@ -56,6 +56,10 @@ function readEvent(body) {
     if (new Set(fields.ratingTeams.map(name => name.toLowerCase())).size !== fields.ratingTeams.length) {
       throw new Error('Team names must be distinct.');
     }
+  }
+  if (body.ratingGuestAllowed !== undefined) {
+    if (typeof body.ratingGuestAllowed !== 'boolean') throw new Error('Choose a valid guest voting setting.');
+    fields.ratingGuestAllowed = body.ratingGuestAllowed;
   }
   if (fields.capacity !== null && !Number.isSafeInteger(fields.capacity)) throw new Error('Capacity must be a whole number.');
   if (body.attachments !== undefined) {
@@ -115,6 +119,20 @@ function roster(event, viewer) {
 }
 
 const optionalViewer = (req, res, next) => req.headers.authorization ? protect(req, res, next) : next();
+const authenticateRatingAction = (req, res, next) =>
+  req.params.action === 'vote' ? optionalViewer(req, res, next) : protect(req, res, next);
+
+function ratingVoter(req) {
+  if (req.user) return { user: req.user._id };
+  const token = req.headers['x-guest-voter'];
+  if (typeof token !== 'string' || !/^[a-f0-9]{32}$/.test(token)) return {};
+  return { guestKey: createHash('sha256').update(req.params.id.toLowerCase() + '/' + token).digest('hex') };
+}
+
+function hasRatingBallot(round, voter) {
+  if (voter.user) return round.ballots.some(ballot => ballot.user?.equals(voter.user));
+  return Boolean(voter.guestKey && round.ballots.some(ballot => ballot.guestKey === voter.guestKey));
+}
 
 function summarizeRatingRound(round, teams, totals) {
   const scores = teams.map(() => 0);
@@ -130,15 +148,15 @@ function summarizeRatingRound(round, teams, totals) {
   return { scores, neutralCounts, voteCount: round.ballots.length };
 }
 
-function ratingSummary(event, viewer) {
+function ratingSummary(event, voter) {
   const teams = event.ratingTeams || [];
   const totals = teams.map(() => 0);
   const rounds = (event.ratingRounds || []).map(round => ({
     ...summarizeRatingRound(round, teams, totals),
     id: round._id, closed: Boolean(round.closedAt),
-    voted: Boolean(viewer && round.ballots.some(ballot => ballot.user.equals(viewer._id)))
+    voted: hasRatingBallot(round, voter)
   }));
-  return { enabled: Boolean(event.ratingEnabled), teams, rounds, totals };
+  return { enabled: Boolean(event.ratingEnabled), guestAllowed: Boolean(event.ratingGuestAllowed), teams, rounds, totals };
 }
 
 function saveRatingBatch(event) {
@@ -221,9 +239,9 @@ router.put('/:id', protect, requireEventManager, saveEvent);
 router.get('/:id/rating', optionalViewer, async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
   try {
-    const event = await Event.findById(req.params.id).select('ratingEnabled ratingTeams ratingRounds').lean();
+    const event = await Event.findById(req.params.id).select('ratingEnabled ratingGuestAllowed ratingTeams ratingRounds').lean();
     if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
-    res.set('Cache-Control', 'private, no-store').json({ success: true, data: ratingSummary(event, req.user) });
+    res.set('Cache-Control', 'private, no-store').json({ success: true, data: ratingSummary(event, ratingVoter(req)) });
   } catch {
     res.status(500).json({ success: false, message: 'Could not load voting.' });
   }
@@ -276,7 +294,7 @@ router.delete('/:id/rating/stats/:batchId?', protect, requireEventManager, async
   }
 });
 
-router.post('/:id/rating/:action', protect, async (req, res) => {
+router.post('/:id/rating/:action', authenticateRatingAction, async (req, res) => {
   const { id, action } = req.params;
   if (!mongoose.isObjectIdOrHexString(id) || !['open', 'close', 'vote', 'delete', 'clear', 'save'].includes(action)) {
     return res.status(404).json({ success: false, message: 'Voting action not found.' });
@@ -284,11 +302,16 @@ router.post('/:id/rating/:action', protect, async (req, res) => {
   if (action !== 'vote' && !canManageEvents(req.user)) {
     return res.status(403).json({ success: false, message: 'Only the owner can manage rounds.' });
   }
+  const voter = ratingVoter(req);
   try {
     for (let attempt = 0; attempt < 4; attempt++) {
       const event = await Event.findById(id).select(action === 'save' ? '+ratingBatches' : '');
       if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
       if (!event.ratingEnabled) return res.status(409).json({ success: false, message: 'Voting is disabled.' });
+      if (action === 'vote' && !voter.user) {
+        if (!event.ratingGuestAllowed) return res.status(401).json({ success: false, message: 'Sign in to vote.' });
+        if (!voter.guestKey) return res.status(400).json({ success: false, message: 'Could not identify this guest browser.' });
+      }
       const round = event.ratingRounds.at(-1);
       const active = round && !round.closedAt;
       if (action === 'delete') {
@@ -328,17 +351,17 @@ router.post('/:id/rating/:action', protect, async (req, res) => {
               scores.some(score => score !== null && (!Number.isInteger(score) || score < 0 || score > 10))) {
             return res.status(400).json({ success: false, message: 'Choose Neutral or a score from 1 to 10 for at least one team.' });
           }
-          if (round.ballots.some(ballot => ballot.user.equals(req.user._id))) {
+          if (hasRatingBallot(round, voter)) {
             return res.status(409).json({ success: false, message: 'You already voted in this round.' });
           }
-          round.ballots.push({ user: req.user._id, scores });
+          round.ballots.push({ ...voter, scores });
         }
       }
       try { await event.save(); } catch (error) {
         if (error.name === 'VersionError') continue;
         throw error;
       }
-      return res.json({ success: true, data: ratingSummary(event, req.user) });
+      return res.json({ success: true, data: ratingSummary(event, voter) });
     }
     res.status(409).json({ success: false, message: 'Voting changed. Please try again.' });
   } catch {

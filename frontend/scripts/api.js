@@ -27,11 +27,12 @@ const apiRequest = async (endpoint, options = {}) => {
   const token = getToken();
   
   const config = {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` })
-    },
-    ...options
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...options.headers
+    }
   };
 
   try {
@@ -193,14 +194,17 @@ window.API = {
   admin: adminAPI,
   stats: statsAPI,
   events: {
-    rating: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating'),
+    rating: (id, guestToken) => apiRequest('/events/' + encodeURIComponent(id) + '/rating', {
+      headers: guestToken ? { 'X-Guest-Voter': guestToken } : undefined
+    }),
     ratingStats: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating/stats'),
     deleteRatingStats: (id, batchId, batchIds) => apiRequest(
       '/events/' + encodeURIComponent(id) + '/rating/stats' + (batchId ? '/' + encodeURIComponent(batchId) : ''),
       { method: 'DELETE', ...(batchId ? {} : { body: JSON.stringify({ batchIds }) }) }
     ),
-    updateRating: (id, action, data) => apiRequest('/events/' + encodeURIComponent(id) + '/rating/' + action, {
-      method: 'POST', body: JSON.stringify(data)
+    updateRating: (id, action, data, guestToken) => apiRequest('/events/' + encodeURIComponent(id) + '/rating/' + action, {
+      method: 'POST', body: JSON.stringify(data),
+      headers: guestToken ? { 'X-Guest-Voter': guestToken } : undefined
     }),
     list: () => apiRequest('/events'),
     get: id => apiRequest(`/events/${encodeURIComponent(id)}`),
