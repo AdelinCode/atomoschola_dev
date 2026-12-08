@@ -195,6 +195,10 @@ window.API = {
   events: {
     rating: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating'),
     ratingStats: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating/stats'),
+    deleteRatingStats: (id, batchId, batchIds) => apiRequest(
+      '/events/' + encodeURIComponent(id) + '/rating/stats' + (batchId ? '/' + encodeURIComponent(batchId) : ''),
+      { method: 'DELETE', ...(batchId ? {} : { body: JSON.stringify({ batchIds }) }) }
+    ),
     updateRating: (id, action, data) => apiRequest('/events/' + encodeURIComponent(id) + '/rating/' + action, {
       method: 'POST', body: JSON.stringify(data)
     }),

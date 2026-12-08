@@ -34,8 +34,12 @@ async function handleLogin(e) {
         
         if (response.success) {
             showMessage('Login successful! Redirecting...', 'success');
+            const votingEvent = new URLSearchParams(window.location.search).get('votingEvent');
+            const destination = /^[a-f0-9]{24}$/i.test(votingEvent || '')
+                ? 'events.html?id=' + votingEvent + '&view=vote'
+                : '/';
             setTimeout(() => {
-                window.location.href = '/';
+                window.location.href = destination;
             }, 1000);
         }
     } catch (error) {

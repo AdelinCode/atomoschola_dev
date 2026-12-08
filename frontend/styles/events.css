@@ -321,6 +321,23 @@
 .rating-scores select { width: 100%; padding: 7px; color: var(--event-ink); background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 6px; }
 .rating-admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 14px; }
 .rating-admin select { padding: 7px; color: var(--event-ink); background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 6px; }
+.rating-header-actions { margin-block: 0; }
+.voting-qr-preview { display: grid; justify-items: start; gap: 8px; margin-block: 14px; }
+.voting-qr-preview img { width: min(100%, 240px); }
+.voting-qr-preview img, .voting-qr-presentation img { image-rendering: pixelated; }
+.voting-qr-dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; }
+.voting-qr-presentation {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: clamp(12px, 3vmin, 32px);
+    background: #fff;
+    color: #141414;
+}
+.voting-qr-presentation header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.voting-qr-presentation img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.voting-qr-presentation .events-button { background: #fff; color: #141414; border-color: #444; }
 .rating-batches { display: grid; gap: 16px; margin-block: 18px; }
 .rating-batches .rating-results { margin-top: 12px; }
 .rating-results { overflow-x: auto; margin-top: 18px; }

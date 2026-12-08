@@ -117,11 +117,19 @@
                 <section class="event-rating events-article events-voting-panel" id="eventRating" aria-labelledby="ratingTitle" hidden>
                     <div class="event-attendance-head">
                         <h2 id="ratingTitle">Event voting</h2>
-                        <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
+                        <div class="rating-admin rating-header-actions">
+                            <button class="events-button" type="button" id="createVotingQr" aria-controls="votingQrPreview" aria-expanded="false" hidden>Create QR code</button>
+                            <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
+                        </div>
                     </div>
                     <p id="ratingStatus" role="status"></p>
+                    <a class="events-button" id="signInToVote" hidden>Sign in to vote</a>
                     <p id="ratingError" class="events-form-error" role="alert"></p>
                     <p id="ratingFeedback" role="status"></p>
+                    <div class="voting-qr-preview" id="votingQrPreview" hidden>
+                        <img id="votingQrImage" alt="QR code for the event voting page">
+                        <button class="events-button" type="button" id="showVotingQrFullscreen">View fullscreen</button>
+                    </div>
                     <div class="rating-admin" id="ratingAdmin" hidden>
                         <button class="events-button events-primary" type="button" id="saveRatingRounds">Save rounds</button>
                         <button class="events-button events-delete" type="button" id="clearRatingRounds">Clear all rounds</button>
@@ -152,9 +160,24 @@
                 <p id="eventRatingStatsTitle"></p>
             </header>
             <p class="events-state" id="eventRatingStatsStatus" role="status">Loading stats&hellip;</p>
+            <div class="rating-admin" id="ratingStatsActions" hidden>
+                <button class="events-button events-delete" type="button" id="clearRatingStats">Clear all saved batches</button>
+            </div>
+            <p class="events-form-error" id="ratingStatsError" role="alert"></p>
+            <p id="ratingStatsFeedback" role="status"></p>
             <div class="rating-batches" id="eventRatingBatches"></div>
         </div>
     </main>
+
+    <dialog class="voting-qr-dialog" id="votingQrDialog" aria-labelledby="votingQrTitle">
+        <div class="voting-qr-presentation" id="votingQrPresentation">
+            <header>
+                <h2 id="votingQrTitle">Scan to vote</h2>
+                <button class="events-button" type="button" id="closeVotingQr" autofocus>Exit fullscreen</button>
+            </header>
+            <img id="votingQrFullscreenImage" alt="QR code for the event voting page">
+        </div>
+    </dialog>
 
     <template id="eventCard">
         <li>
