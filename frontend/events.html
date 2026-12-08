@@ -62,6 +62,7 @@
                 <a href="events.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> All events</a>
                 <div>
                     <a class="events-button events-primary events-voting-link" id="openEventVoting" hidden>Open voting page</a>
+                    <a class="events-button" id="openEventRatingStats" hidden>Voting stats</a>
                     <button type="button" class="events-button" id="editEvent" hidden>Edit event</button>
                     <button type="button" class="events-button events-delete" id="deleteEvent" hidden>Delete event</button>
                 </div>
@@ -107,6 +108,7 @@
         <div id="eventVotingPage" hidden>
             <nav class="events-detail-nav" aria-label="Event navigation">
                 <a class="events-button events-back-button" id="backToEvent"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to event</a>
+                <a class="events-button" id="openRatingStats" hidden>Voting stats</a>
             </nav>
             <header class="events-article-head">
                 <h1 id="eventVotingTitle">Event voting</h1>
@@ -119,6 +121,14 @@
                     </div>
                     <p id="ratingStatus" role="status"></p>
                     <p id="ratingError" class="events-form-error" role="alert"></p>
+                    <p id="ratingFeedback" role="status"></p>
+                    <div class="rating-admin" id="ratingAdmin" hidden>
+                        <button class="events-button events-primary" type="button" id="saveRatingRounds">Save rounds</button>
+                        <button class="events-button events-delete" type="button" id="clearRatingRounds">Clear all rounds</button>
+                        <label for="ratingRoundToDelete">Round to delete</label>
+                        <select id="ratingRoundToDelete"></select>
+                        <button class="events-button events-delete" type="button" id="deleteRatingRound">Delete round</button>
+                    </div>
                     <form id="ratingBallot" hidden>
                         <div id="ratingScores" class="rating-scores"></div>
                         <button class="events-button events-primary" type="submit">Submit scores</button>
@@ -131,6 +141,18 @@
                         </table>
                     </div>
                 </section>
+        </div>
+        <div id="eventRatingStatsPage" hidden>
+            <nav class="events-detail-nav" aria-label="Event navigation">
+                <a class="events-button events-back-button" id="backToVoting"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to voting</a>
+                <a class="events-button" id="backFromRatingStats">Back to event</a>
+            </nav>
+            <header class="events-article-head">
+                <h1>Voting stats</h1>
+                <p id="eventRatingStatsTitle"></p>
+            </header>
+            <p class="events-state" id="eventRatingStatsStatus" role="status">Loading stats&hellip;</p>
+            <div class="rating-batches" id="eventRatingBatches"></div>
         </div>
     </main>
 

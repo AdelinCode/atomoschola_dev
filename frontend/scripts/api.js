@@ -194,6 +194,7 @@ window.API = {
   stats: statsAPI,
   events: {
     rating: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating'),
+    ratingStats: id => apiRequest('/events/' + encodeURIComponent(id) + '/rating/stats'),
     updateRating: (id, action, data) => apiRequest('/events/' + encodeURIComponent(id) + '/rating/' + action, {
       method: 'POST', body: JSON.stringify(data)
     }),

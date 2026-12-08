@@ -2,10 +2,11 @@ import express from 'express';
 import { randomBytes, createHmac } from 'node:crypto';
 import mongoose from 'mongoose';
 import Event, { eventFormats, eventTypes, eventQualifications } from '../models/Event.js';
-import { protect } from '../middleware/auth.js';
+import { protect, authorize } from '../middleware/auth.js';
 
 const router = express.Router();
 const canManageEvents = user => user.userType === 'owner';
+const canViewRatingStats = user => ['owner', 'staff'].includes(user.userType);
 
 function requireEventManager(req, res, next) {
   if (!canManageEvents(req.user)) {
@@ -82,7 +83,10 @@ function readEvent(body) {
 }
 
 router.get('/permissions', protect, (req, res) => {
-  res.json({ success: true, data: { canManage: canManageEvents(req.user) } });
+  res.json({ success: true, data: {
+    canManage: canManageEvents(req.user),
+    canViewRatingStats: canViewRatingStats(req.user)
+  } });
 });
 
 router.get('/', async (req, res) => {
@@ -112,23 +116,45 @@ function roster(event, viewer) {
 
 const optionalViewer = (req, res, next) => req.headers.authorization ? protect(req, res, next) : next();
 
+function summarizeRatingRound(round, teams, totals) {
+  const scores = teams.map(() => 0);
+  const neutralCounts = teams.map(() => 0);
+  for (const ballot of round.ballots) {
+    ballot.scores.forEach((score, index) => {
+      scores[index] += score;
+      totals[index] += score;
+      if (score === 0) neutralCounts[index]++;
+    });
+  }
+  return { scores, neutralCounts, voteCount: round.ballots.length };
+}
+
 function ratingSummary(event, viewer) {
   const teams = event.ratingTeams || [];
   const totals = teams.map(() => 0);
-  const rounds = (event.ratingRounds || []).map(round => {
-    const scores = teams.map(() => 0);
-    for (const ballot of round.ballots) {
-      ballot.scores.forEach((score, index) => {
-        scores[index] += score;
-        totals[index] += score;
-      });
-    }
-    return {
-      id: round._id, closed: Boolean(round.closedAt), scores, voteCount: round.ballots.length,
-      voted: Boolean(viewer && round.ballots.some(ballot => ballot.user.equals(viewer._id)))
-    };
-  });
+  const rounds = (event.ratingRounds || []).map(round => ({
+    ...summarizeRatingRound(round, teams, totals),
+    id: round._id, closed: Boolean(round.closedAt),
+    voted: Boolean(viewer && round.ballots.some(ballot => ballot.user.equals(viewer._id)))
+  }));
   return { enabled: Boolean(event.ratingEnabled), teams, rounds, totals };
+}
+
+function saveRatingBatch(event) {
+  const teams = [...event.ratingTeams];
+  const totals = teams.map(() => 0);
+  const rounds = event.ratingRounds.map(round => ({
+    roundId: round._id,
+    openedAt: round.openedAt,
+    closedAt: round.closedAt,
+    ...summarizeRatingRound(round, teams, totals)
+  }));
+  event.ratingBatches.push({ savedAt: new Date(), teams, rounds, totals });
+}
+
+function matchesRatingRounds(roundIds, rounds) {
+  return Array.isArray(roundIds) && roundIds.length === rounds.length &&
+    rounds.every((round, index) => roundIds[index] === String(round._id));
 }
 
 router.get('/:id', optionalViewer, async (req, res) => {
@@ -202,9 +228,21 @@ router.get('/:id/rating', optionalViewer, async (req, res) => {
   }
 });
 
+router.get('/:id/rating/stats', protect, authorize('owner', 'staff'), async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Event not found.' });
+  try {
+    const event = await Event.findById(req.params.id).select('title +ratingBatches').lean();
+    if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
+    const batches = [...(event.ratingBatches || [])].reverse();
+    res.set('Cache-Control', 'private, no-store').json({ success: true, data: { title: event.title, batches } });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not load voting statistics.' });
+  }
+});
+
 router.post('/:id/rating/:action', protect, async (req, res) => {
   const { id, action } = req.params;
-  if (!mongoose.isObjectIdOrHexString(id) || !['open', 'close', 'vote'].includes(action)) {
+  if (!mongoose.isObjectIdOrHexString(id) || !['open', 'close', 'vote', 'delete', 'clear', 'save'].includes(action)) {
     return res.status(404).json({ success: false, message: 'Voting action not found.' });
   }
   if (action !== 'vote' && !canManageEvents(req.user)) {
@@ -212,12 +250,30 @@ router.post('/:id/rating/:action', protect, async (req, res) => {
   }
   try {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const event = await Event.findById(id);
+      const event = await Event.findById(id).select(action === 'save' ? '+ratingBatches' : '');
       if (!event) return res.status(404).json({ success: false, message: 'Event not found.' });
       if (!event.ratingEnabled) return res.status(409).json({ success: false, message: 'Voting is disabled.' });
       const round = event.ratingRounds.at(-1);
       const active = round && !round.closedAt;
-      if (action === 'open') {
+      if (action === 'delete') {
+        const index = event.ratingRounds.findIndex(item => String(item._id) === req.body?.roundId);
+        if (index === -1) return res.status(409).json({ success: false, message: 'This round no longer exists.' });
+        event.ratingRounds.splice(index, 1);
+      } else if (action === 'clear' || action === 'save') {
+        if (!matchesRatingRounds(req.body?.roundIds, event.ratingRounds)) {
+          return res.status(409).json({ success: false, message: 'The rounds changed. Refresh and try again.' });
+        }
+        if (!round) return res.status(409).json({ success: false, message: 'There are no rounds.' });
+        if (action === 'clear') {
+          event.ratingRounds = [];
+        } else {
+          if (active) return res.status(409).json({ success: false, message: 'Close the active round before saving.' });
+          const alreadySaved = event.ratingBatches.some(batch =>
+            matchesRatingRounds(batch.rounds.map(item => String(item.roundId)), event.ratingRounds));
+          if (alreadySaved) return res.status(409).json({ success: false, message: 'These rounds were already saved together.' });
+          saveRatingBatch(event);
+        }
+      } else if (action === 'open') {
         if (active) return res.status(409).json({ success: false, message: 'Close the active round first.' });
         if ((req.body?.roundId ?? null) !== (round ? String(round._id) : null)) {
           return res.status(409).json({ success: false, message: 'The rounds changed. Refresh and try again.' });
@@ -232,8 +288,8 @@ router.post('/:id/rating/:action', protect, async (req, res) => {
         } else {
           const scores = req.body?.scores;
           if (!Array.isArray(scores) || scores.length !== event.ratingTeams.length ||
-              scores.some(score => !Number.isInteger(score) || score < 1 || score > 10)) {
-            return res.status(400).json({ success: false, message: 'Choose a score from 1 to 10 for every team.' });
+              scores.some(score => !Number.isInteger(score) || score < 0 || score > 10)) {
+            return res.status(400).json({ success: false, message: 'Choose Neutral or a score from 1 to 10 for every team.' });
           }
           if (round.ballots.some(ballot => ballot.user.equals(req.user._id))) {
             return res.status(409).json({ success: false, message: 'You already voted in this round.' });

@@ -37,6 +37,23 @@ const eventSchema = new mongoose.Schema({
       scores: [Number]
     }]
   }],
+  ratingBatches: {
+    select: false,
+    type: [{
+      savedAt: { type: Date, required: true },
+      teams: [String],
+      rounds: [{
+        _id: false,
+        roundId: { type: mongoose.Schema.Types.ObjectId, required: true },
+        openedAt: Date,
+        closedAt: Date,
+        scores: [Number],
+        neutralCounts: [Number],
+        voteCount: Number
+      }],
+      totals: [Number]
+    }]
+  },
   attachments: [{
     _id: false,
     name: { type: String, required: true, trim: true, maxlength: 120 },

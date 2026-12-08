@@ -319,6 +319,10 @@
 .rating-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; margin-block: 14px; }
 .rating-scores label { display: grid; gap: 6px; padding: 10px; background: var(--event-soft); border-radius: 8px; overflow-wrap: anywhere; }
 .rating-scores select { width: 100%; padding: 7px; color: var(--event-ink); background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 6px; }
+.rating-admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 14px; }
+.rating-admin select { padding: 7px; color: var(--event-ink); background: var(--event-paper); border: 1px solid var(--event-line); border-radius: 6px; }
+.rating-batches { display: grid; gap: 16px; margin-block: 18px; }
+.rating-batches .rating-results { margin-top: 12px; }
 .rating-results { overflow-x: auto; margin-top: 18px; }
 .rating-results table { width: 100%; border-collapse: collapse; }
 .rating-results caption { padding-bottom: 8px; text-align: left; font-weight: 700; }

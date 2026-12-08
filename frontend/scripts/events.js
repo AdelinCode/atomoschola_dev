@@ -15,6 +15,7 @@
     const params = new URLSearchParams(window.location.search);
     const eventId = params.get('id');
     const votingPage = params.get('view') === 'vote';
+    const statsPage = params.get('view') === 'stats';
     let events = [];
     let selectedEvent;
     let saving = false;
@@ -136,6 +137,33 @@
         byId('eventArticle').hidden = false;
     }
 
+    function renderRoundControls(data, active) {
+        byId('ratingAdmin').hidden = !canManageRating || !data.rounds.length;
+        if (byId('ratingAdmin').hidden) return;
+        const select = byId('ratingRoundToDelete');
+        const roundIds = data.rounds.map(round => round.id).join(',');
+        if (select.dataset.roundIds !== roundIds) {
+            const previous = select.value;
+            select.replaceChildren(...data.rounds.map((round, index) =>
+                new Option('Round ' + (index + 1), round.id)));
+            if (data.rounds.some(round => round.id === previous)) select.value = previous;
+            select.dataset.roundIds = roundIds;
+        }
+        byId('saveRatingRounds').disabled = Boolean(active);
+        byId('saveRatingRounds').title = active ? 'Close the active round before saving.' : '';
+    }
+
+    function resultsRow(values, heading = false) {
+        const tr = document.createElement('tr');
+        values.forEach((value, index) => {
+            const cell = document.createElement(heading || !index ? 'th' : 'td');
+            if (cell.tagName === 'TH') cell.scope = heading ? 'col' : 'row';
+            cell.textContent = value;
+            tr.append(cell);
+        });
+        return tr;
+    }
+
     function renderRating(data) {
         rating = data;
         byId('eventRating').hidden = !data.enabled;
@@ -146,8 +174,9 @@
         const action = byId('ratingRoundAction');
         action.hidden = !canManageRating;
         action.textContent = active ? 'Close round ' + data.rounds.length : 'Start round ' + (data.rounds.length + 1);
+        renderRoundControls(data, active);
         byId('ratingStatus').textContent = !active ? 'Voting is closed.' : round.voted ? 'Your scores were saved.'
-            : signedIn ? 'Round ' + data.rounds.length + ' is open. Score every team from 1 to 10.' : 'Sign in to vote.';
+            : signedIn ? 'Round ' + data.rounds.length + ' is open. Choose Neutral (0 points) or a score from 1 to 10 for each team.' : 'Sign in to vote.';
         const ballot = byId('ratingBallot');
         ballot.hidden = !active || !signedIn || round.voted;
         if (!ballot.hidden && ballot.dataset.roundId !== round.id) {
@@ -158,27 +187,49 @@
                 const select = document.createElement('select');
                 select.required = true;
                 select.add(new Option('Choose a score', ''));
+                select.add(new Option('Neutral (0 points)', '0'));
                 for (let score = 1; score <= 10; score++) select.add(new Option(score, score));
                 label.append(select);
                 return label;
             }));
         }
 
-        function row(values, heading = false) {
-            const tr = document.createElement('tr');
-            values.forEach((value, index) => {
-                const cell = document.createElement(heading || !index ? 'th' : 'td');
-                if (cell.tagName === 'TH') cell.scope = heading ? 'col' : 'row';
-                cell.textContent = value;
-                tr.append(cell);
-            });
-            return tr;
-        }
         byId('ratingResults').hidden = !data.rounds.length;
-        byId('ratingResultsHead').replaceChildren(row(['Team',
+        byId('ratingResultsHead').replaceChildren(resultsRow(['Team',
             ...data.rounds.map((item, index) => 'Round ' + (index + 1) + ' (' + item.voteCount + ' ballots)'), 'Total points'], true));
         byId('ratingResultsBody').replaceChildren(...data.teams.map((team, index) =>
-            row([team, ...data.rounds.map(item => item.scores[index]), data.totals[index]])));
+            resultsRow([team, ...data.rounds.map(item => item.scores[index]), data.totals[index]])));
+    }
+
+    function renderRatingStats({ title, batches }) {
+        byId('eventRatingStatsTitle').textContent = title;
+        document.title = title + ' - Voting stats';
+        const status = byId('eventRatingStatsStatus');
+        status.hidden = Boolean(batches.length);
+        status.textContent = batches.length ? '' : 'No rounds have been saved yet.';
+        byId('eventRatingBatches').replaceChildren(...batches.map((batch, index) => {
+            const section = document.createElement('section');
+            section.className = 'events-article events-voting-panel';
+            const heading = document.createElement('h2');
+            heading.textContent = 'Batch ' + (batches.length - index);
+            const savedAt = document.createElement('time');
+            savedAt.dateTime = batch.savedAt;
+            savedAt.textContent = 'Saved ' + dateTime.format(new Date(batch.savedAt));
+            const results = document.createElement('div');
+            results.className = 'rating-results';
+            const table = document.createElement('table');
+            table.createCaption().textContent = 'Saved round results and total points';
+            table.createTHead().append(resultsRow(['Team', ...batch.rounds.map((round, roundIndex) =>
+                'Round ' + (roundIndex + 1) + ' (' + round.voteCount + ' ballots)'), 'Total points'], true));
+            table.createTBody().append(...batch.teams.map((team, teamIndex) => resultsRow([
+                team, ...batch.rounds.map(round =>
+                    round.scores[teamIndex] + ' pts (' + round.neutralCounts[teamIndex] + ' neutral)'),
+                batch.totals[teamIndex]
+            ])));
+            results.append(table);
+            section.append(heading, savedAt, results);
+            return section;
+        }));
     }
 
     async function refreshRating() {
@@ -201,15 +252,18 @@
         }
     }
 
-    async function updateRating(action, data, button) {
+    async function updateRating(action, data, button, successMessage = '') {
         if (!rating || ratingUpdating || button.disabled) return;
         ratingUpdating = true;
         ratingRevision++;
         button.disabled = true;
         const message = byId('ratingError');
+        const feedback = byId('ratingFeedback');
         message.textContent = '';
+        feedback.textContent = '';
         try {
             renderRating((await api.updateRating(eventId, action, data)).data);
+            feedback.textContent = successMessage;
         } catch (error) {
             message.textContent = error.message;
         } finally {
@@ -221,8 +275,23 @@
         const round = rating.rounds.at(-1);
         updateRating(round && !round.closed ? 'close' : 'open', { roundId: round?.id }, event.currentTarget);
     });
+    byId('saveRatingRounds').addEventListener('click', event => {
+        updateRating('save', { roundIds: rating.rounds.map(round => round.id) }, event.currentTarget, 'Rounds saved to Voting stats.');
+    });
+    byId('clearRatingRounds').addEventListener('click', event => {
+        if (window.confirm('Clear every live round and its votes?')) {
+            updateRating('clear', { roundIds: rating.rounds.map(round => round.id) }, event.currentTarget, 'All live rounds cleared.');
+        }
+    });
+    byId('deleteRatingRound').addEventListener('click', event => {
+        const select = byId('ratingRoundToDelete');
+        if (window.confirm('Delete ' + select.selectedOptions[0].textContent + ' and its votes?')) {
+            updateRating('delete', { roundId: select.value }, event.currentTarget, 'Round deleted.');
+        }
+    });
     byId('ratingBallot').addEventListener('submit', event => {
         event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
         const scores = Array.from(byId('ratingScores').querySelectorAll('select'), select => Number(select.value));
         updateRating('vote', { roundId: event.currentTarget.dataset.roundId, scores }, event.submitter || event.currentTarget.querySelector('button'));
     });
@@ -444,15 +513,25 @@
     }
 
     const permissions = window.API.isAuthenticated()
-        ? api.permissions().then(result => result.data.canManage).catch(() => false)
-        : Promise.resolve(false);
+        ? api.permissions().then(result => result.data).catch(() => ({}))
+        : Promise.resolve({});
 
-    if (eventId && votingPage) {
+    if (eventId && statsPage) {
+        byId('eventsDirectory').hidden = true;
+        byId('eventRatingStatsPage').hidden = false;
+        byId('backToVoting').href = articleUrl(eventId) + '&view=vote';
+        byId('backFromRatingStats').href = articleUrl(eventId);
+        api.ratingStats(eventId).then(result => renderRatingStats(result.data))
+            .catch(error => { byId('eventRatingStatsStatus').textContent = error.message; });
+    } else if (eventId && votingPage) {
         byId('eventsDirectory').hidden = true;
         byId('eventVotingPage').hidden = false;
         byId('backToEvent').href = articleUrl(eventId);
-        Promise.all([api.get(eventId), permissions]).then(([result, canManage]) => {
+        Promise.all([api.get(eventId), permissions]).then(([result, { canManage, canViewRatingStats }]) => {
             canManageRating = canManage;
+            const statsLink = byId('openRatingStats');
+            statsLink.href = articleUrl(eventId) + '&view=stats';
+            statsLink.hidden = !canViewRatingStats;
             byId('eventVotingTitle').textContent = result.data.title;
             document.title = result.data.title + ' - Event voting';
             refreshRating();
@@ -468,13 +547,16 @@
                 link.href = articleUrl(eventId) + '&view=vote';
                 link.hidden = false;
             }
-            permissions.then(canManage => {
+            permissions.then(({ canManage, canViewRatingStats }) => {
                 byId('editEvent').hidden = !canManage;
                 byId('deleteEvent').hidden = !canManage;
+                const statsLink = byId('openEventRatingStats');
+                statsLink.href = articleUrl(eventId) + '&view=stats';
+                statsLink.hidden = !canViewRatingStats;
             });
         }).catch(error => { byId('eventDetailStatus').textContent = error.message; });
     } else {
-        permissions.then(canManage => { byId('createEvent').hidden = !canManage; });
+        permissions.then(({ canManage }) => { byId('createEvent').hidden = !canManage; });
         api.list().then(result => {
             events = result.data;
             byId('eventPeriod').addEventListener('change', fillList);
