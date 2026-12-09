@@ -153,6 +153,8 @@
     color: #f5f8ff;
 }
 .voting-presentation .events-button:hover { background: #304c78; }
+.voting-presentation .events-button:disabled { opacity: .48; cursor: not-allowed; }
+.voting-presentation .events-button:disabled:hover { background: #20365b; }
 .voting-presentation-body { container-type: size; min-height: 0; min-width: 0; }
 .voting-presentation-body .voting-stage { width: 100%; height: 100%; background: none; }
 .voting-presentation .voting-qr-stage img, .voting-presentation .voting-clock {

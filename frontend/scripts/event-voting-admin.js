@@ -28,10 +28,15 @@ export function initVotingAdmin(eventTitle, votingUrl) {
     const timerActions = byId('votingPresentationActions');
     const timerShortcut = byId('switchPresentationToTimer');
     const qrShortcut = byId('switchPresentationToQr');
+    const previousPremise = byId('previousVotingPremise');
+    const nextPremise = byId('nextVotingPremise');
+    const returnToPremise = byId('returnToVotingPremise');
+    const premiseButtons = [...byId('votingPremises').querySelectorAll('[data-voting-premise]')];
     const closeButton = byId('closeVotingPresentation');
     const timer = initVotingTimer();
+    let premiseIndex = -1;
 
-    function present(stage, title, view) {
+    function present(stage, title, view, focusTarget) {
         const alreadyOpen = dialog.open;
         const clone = stage.cloneNode(true);
         clone.lang = stage.closest('[lang]')?.lang || 'en';
@@ -40,13 +45,21 @@ export function initVotingAdmin(eventTitle, votingUrl) {
         presentationBody.replaceChildren(clone);
         byId('votingPresentationTitle').textContent = title;
         byId('votingPresentationTitle').lang = clone.lang;
-        byId('votingPresentationAnnouncement').textContent = '';
+        byId('votingPresentationAnnouncement').lang = clone.lang;
+        byId('votingPresentationAnnouncement').textContent = alreadyOpen ? title : '';
         timerActions.hidden = view !== 'timer';
         timerShortcut.hidden = view !== 'premise';
         qrShortcut.hidden = view === 'qr' || qrButton.disabled;
+        previousPremise.hidden = nextPremise.hidden = view !== 'premise';
+        previousPremise.disabled = premiseIndex <= 0;
+        nextPremise.disabled = premiseIndex >= premiseButtons.length - 1;
+        returnToPremise.hidden = view !== 'timer' || premiseIndex < 0;
+        if (!returnToPremise.hidden) {
+            returnToPremise.textContent = 'Înapoi la premisa ' + premiseButtons[premiseIndex].dataset.votingPremise;
+        }
         timer.render();
         if (alreadyOpen) {
-            (view === 'timer' ? byId('togglePresentedTimer') : closeButton).focus();
+            (focusTarget ?? (view === 'timer' ? byId('togglePresentedTimer') : closeButton)).focus();
         } else {
             dialog.showModal();
             if (document.fullscreenEnabled) presentation.requestFullscreen().catch(() => {});
@@ -59,14 +72,25 @@ export function initVotingAdmin(eventTitle, votingUrl) {
     qrShortcut.addEventListener('click', presentQr);
     timerShortcut.addEventListener('click', presentTimer);
     byId('presentVotingTimer').addEventListener('click', () => {
-        if (timer.validate()) presentTimer();
+        if (!timer.validate()) return;
+        premiseIndex = -1;
+        presentTimer();
     });
-    for (const button of byId('votingPremises').querySelectorAll('[data-voting-premise]')) {
-        button.addEventListener('click', () => {
-            const premise = button.closest('.voting-premise-item').querySelector('.voting-premise');
-            present(premise, 'Premisa ' + button.dataset.votingPremise, 'premise');
-        });
+
+    function presentPremise(index, focusTarget) {
+        const button = premiseButtons[index];
+        if (!button) return;
+        premiseIndex = index;
+        const premise = button.closest('.voting-premise-item').querySelector('.voting-premise');
+        present(premise, 'Premisa ' + button.dataset.votingPremise, 'premise', focusTarget);
     }
+
+    premiseButtons.forEach((button, index) => {
+        button.addEventListener('click', () => presentPremise(index));
+    });
+    previousPremise.addEventListener('click', () => presentPremise(premiseIndex - 1, premiseIndex === 1 ? nextPremise : previousPremise));
+    nextPremise.addEventListener('click', () => presentPremise(premiseIndex + 1, premiseIndex === premiseButtons.length - 2 ? previousPremise : nextPremise));
+    returnToPremise.addEventListener('click', () => presentPremise(premiseIndex, timerShortcut));
     closeButton.addEventListener('click', () => dialog.close());
     presentation.addEventListener('fullscreenchange', () => {
         if (dialog.open && document.fullscreenElement !== presentation) dialog.close();
@@ -121,7 +145,9 @@ function initVotingTimer() {
 
     function announce(message) {
         const id = byId('votingPresentationDialog').open ? 'votingPresentationAnnouncement' : 'votingTimerAnnouncement';
-        byId(id).textContent = message;
+        const announcement = byId(id);
+        announcement.lang = 'en';
+        announcement.textContent = message;
     }
 
     function tick() {
