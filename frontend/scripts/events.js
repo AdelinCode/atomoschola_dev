@@ -15,6 +15,7 @@
     const params = new URLSearchParams(window.location.search);
     const eventId = params.get('id');
     const votingPage = params.get('view') === 'vote';
+    const votingAdminPage = params.get('view') === 'voting-admin';
     const statsPage = params.get('view') === 'stats';
     let events = [];
     let selectedEvent;
@@ -188,7 +189,6 @@
         const canVote = signedIn || data.guestAllowed;
         const action = byId('ratingRoundAction');
         action.hidden = !canManageRating;
-        byId('createVotingQr').hidden = !canManageRating;
         byId('signInToVote').hidden = canVote;
         action.textContent = active ? 'Close round ' + data.rounds.length : 'Start round ' + (data.rounds.length + 1);
         renderRoundControls(data, active);
@@ -217,49 +217,6 @@
         byId('ratingResultsBody').replaceChildren(...data.teams.map((team, index) =>
             resultsRow([team, ...data.rounds.map(item => item.scores[index]), data.totals[index]])));
     }
-
-    byId('createVotingQr').addEventListener('click', async event => {
-        if (!canManageRating || !rating?.enabled) return;
-        const button = event.currentTarget;
-        const preview = byId('votingQrPreview');
-        const image = byId('votingQrImage');
-        const errorMessage = byId('ratingError');
-        errorMessage.textContent = '';
-        button.disabled = true;
-        try {
-            if (!image.hasAttribute('src')) {
-                const { qrcode } = await import('./vendor/qrcode.mjs');
-                const url = new URL(articleUrl(eventId) + '&view=vote', window.location.href);
-                const code = qrcode(0, 'M');
-                code.addData(url.href);
-                code.make();
-                image.src = code.createDataURL(12, 48);
-            }
-            preview.hidden = !preview.hidden;
-            button.setAttribute('aria-expanded', String(!preview.hidden));
-            button.textContent = preview.hidden ? 'Show QR code' : 'Hide QR code';
-        } catch {
-            errorMessage.textContent = 'Could not create the QR code. Please try again.';
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-    const qrDialog = byId('votingQrDialog');
-    const qrPresentation = byId('votingQrPresentation');
-    byId('showVotingQrFullscreen').addEventListener('click', () => {
-        if (!canManageRating || !rating?.enabled || qrDialog.open) return;
-        byId('votingQrFullscreenImage').src = byId('votingQrImage').src;
-        qrDialog.showModal();
-        if (document.fullscreenEnabled) qrPresentation.requestFullscreen().catch(() => {});
-    });
-    byId('closeVotingQr').addEventListener('click', () => qrDialog.close());
-    qrPresentation.addEventListener('fullscreenchange', () => {
-        if (qrDialog.open && document.fullscreenElement !== qrPresentation) qrDialog.close();
-    });
-    qrDialog.addEventListener('close', () => {
-        if (document.fullscreenElement === qrPresentation) document.exitFullscreen().catch(() => {});
-    });
 
     function renderRatingStats({ title, batches }) {
         savedRatingBatchIds = batches.map(batch => batch._id);
@@ -622,7 +579,28 @@
         ? api.permissions().then(result => result.data).catch(() => ({}))
         : Promise.resolve({});
 
-    if (eventId && statsPage) {
+    if (eventId && votingAdminPage) {
+        byId('eventsDirectory').hidden = true;
+        byId('eventVotingAdminPage').hidden = false;
+        const status = byId('eventVotingAdminStatus');
+        const votingUrl = articleUrl(eventId) + '&view=vote';
+        byId('adminBackToVoting').href = votingUrl;
+        permissions.then(async ({ canManage, canViewRatingStats }) => {
+            if (!canManage) {
+                status.textContent = 'Voting admin is available to administrators only.';
+                return;
+            }
+            const result = await api.get(eventId);
+            const { initVotingAdmin } = await import('./event-voting-admin.js');
+            initVotingAdmin(result.data.title, new URL(votingUrl, window.location.href).href);
+            const statsLink = byId('adminVotingStats');
+            statsLink.href = articleUrl(eventId) + '&view=stats';
+            statsLink.hidden = !canViewRatingStats;
+            document.title = result.data.title + ' - Voting admin';
+            byId('eventVotingAdminContent').hidden = false;
+            status.hidden = true;
+        }).catch(error => { status.textContent = error.message || 'Could not load voting admin.'; });
+    } else if (eventId && statsPage) {
         byId('eventsDirectory').hidden = true;
         byId('eventRatingStatsPage').hidden = false;
         byId('backToVoting').href = articleUrl(eventId) + '&view=vote';
@@ -641,6 +619,9 @@
             const statsLink = byId('openRatingStats');
             statsLink.href = articleUrl(eventId) + '&view=stats';
             statsLink.hidden = !canViewRatingStats;
+            const adminLink = byId('openVotingAdmin');
+            adminLink.href = articleUrl(eventId) + '&view=voting-admin';
+            adminLink.hidden = !canManage;
             byId('eventVotingTitle').textContent = result.data.title;
             document.title = result.data.title + ' - Event voting';
             refreshRating();

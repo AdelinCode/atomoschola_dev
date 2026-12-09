@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="styles/site-header.css">
     <link rel="stylesheet" href="styles/events.css">
+    <link rel="stylesheet" href="styles/event-voting-admin.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="events-page">
@@ -108,7 +109,10 @@
         <div id="eventVotingPage" hidden>
             <nav class="events-detail-nav" aria-label="Event navigation">
                 <a class="events-button events-back-button" id="backToEvent"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to event</a>
-                <a class="events-button" id="openRatingStats" hidden>Voting stats</a>
+                <div class="voting-page-links">
+                    <a class="events-button" id="openRatingStats" hidden>Voting stats</a>
+                    <a class="events-button events-primary events-voting-link" id="openVotingAdmin" hidden><i class="fas fa-sliders-h" aria-hidden="true"></i> Voting admin</a>
+                </div>
             </nav>
             <header class="events-article-head">
                 <h1 id="eventVotingTitle">Event voting</h1>
@@ -117,19 +121,12 @@
                 <section class="event-rating events-article events-voting-panel" id="eventRating" aria-labelledby="ratingTitle" hidden>
                     <div class="event-attendance-head">
                         <h2 id="ratingTitle">Event voting</h2>
-                        <div class="rating-admin rating-header-actions">
-                            <button class="events-button" type="button" id="createVotingQr" aria-controls="votingQrPreview" aria-expanded="false" hidden>Create QR code</button>
-                            <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
-                        </div>
+                        <button class="events-button" type="button" id="ratingRoundAction" hidden></button>
                     </div>
                     <p id="ratingStatus" role="status"></p>
                     <a class="events-button" id="signInToVote" hidden>Sign in to vote</a>
                     <p id="ratingError" class="events-form-error" role="alert"></p>
                     <p id="ratingFeedback" role="status"></p>
-                    <div class="voting-qr-preview" id="votingQrPreview" hidden>
-                        <img id="votingQrImage" alt="QR code for the event voting page">
-                        <button class="events-button" type="button" id="showVotingQrFullscreen">View fullscreen</button>
-                    </div>
                     <div class="rating-admin" id="ratingAdmin" hidden>
                         <button class="events-button events-primary" type="button" id="saveRatingRounds">Save rounds</button>
                         <button class="events-button events-delete" type="button" id="clearRatingRounds">Clear all rounds</button>
@@ -150,6 +147,103 @@
                     </div>
                 </section>
         </div>
+        <div id="eventVotingAdminPage" hidden>
+            <nav class="events-detail-nav" aria-label="Event navigation">
+                <a class="events-button events-back-button" id="adminBackToVoting"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to voting</a>
+                <a class="events-button" id="adminVotingStats" hidden>Voting stats</a>
+            </nav>
+            <p class="events-state" id="eventVotingAdminStatus" role="status">Loading voting admin&hellip;</p>
+            <div class="voting-admin-content" id="eventVotingAdminContent" hidden>
+                <header class="voting-brand-surface voting-admin-hero">
+                    <img src="logoas.png" alt="Atomo Schola">
+                    <div><h1>Voting admin</h1><p id="eventVotingAdminTitle"></p></div>
+                </header>
+                <div class="voting-admin-grid">
+                    <section class="voting-admin-card" aria-labelledby="adminQrTitle">
+                        <h2 id="adminQrTitle">Voting QR code</h2>
+                        <div class="voting-brand-surface voting-stage voting-qr-stage" id="adminQrStage">
+                            <img id="adminVotingQr" alt="QR code for the public voting page">
+                        </div>
+                        <p class="events-form-error" id="adminQrError" role="alert" hidden></p>
+                        <div class="voting-admin-actions">
+                            <button class="events-button events-primary" type="button" id="presentVotingQr" disabled><i class="fas fa-expand" aria-hidden="true"></i> View QR fullscreen</button>
+                            <a class="events-button" id="publicVotingLink" target="_blank" rel="noopener">Open voting page <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
+                        </div>
+                    </section>
+                    <section class="voting-admin-card" aria-labelledby="adminTimerTitle">
+                        <h2 id="adminTimerTitle">Countdown timer</h2>
+                        <div class="voting-brand-surface voting-stage voting-timer-stage" id="adminTimerStage">
+                            <div class="voting-clock" data-voting-clock>
+                                <span class="voting-clock-digits" role="timer" aria-label="Time remaining">02:30</span>
+                                <span class="voting-clock-state"></span>
+                            </div>
+                        </div>
+                        <form class="voting-timer-form" id="votingTimerForm">
+                            <div class="voting-timer-settings">
+                                <label>Minutes<input id="votingTimerMinutes" type="number" min="0" step="1" value="2" required></label>
+                                <label>Seconds<input id="votingTimerSeconds" type="number" min="0" step="1" value="30" required></label>
+                                <div class="voting-timer-presets" aria-label="Timer presets" role="group">
+                                    <button class="events-button" type="button" data-voting-preset="150" aria-pressed="true">2:30</button>
+                                    <button class="events-button" type="button" data-voting-preset="90" aria-pressed="false">1:30</button>
+                                </div>
+                            </div>
+                            <div class="voting-admin-actions">
+                                <button class="events-button events-primary" type="submit" id="toggleVotingTimer">Start</button>
+                                <button class="events-button" type="button" id="resetVotingTimer">Reset</button>
+                                <button class="events-button" type="button" id="presentVotingTimer"><i class="fas fa-expand" aria-hidden="true"></i> View timer fullscreen</button>
+                            </div>
+                        </form>
+                        <p class="events-form-error" id="votingTimerError" role="alert" hidden></p>
+                        <p class="voting-admin-sr-only" id="votingTimerAnnouncement" role="status"></p>
+                    </section>
+                </div>
+                <section class="voting-premises" id="votingPremises" lang="ro" aria-labelledby="votingPremisesTitle">
+                    <h2 id="votingPremisesTitle">Premise de dezbatere</h2>
+                    <div class="voting-premises-grid">
+                        <article class="voting-premise-item">
+                            <div class="voting-premise voting-premise-teaching">
+                                <span class="voting-premise-number">Premisa 1</span>
+                                <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
+                                <h3>Învățatul prin predare este cea mai eficientă variantă de a înțelege materialul.</h3>
+                            </div>
+                            <button class="events-button" type="button" data-voting-premise="1" aria-label="Afișează premisa 1 pe tot ecranul">Pe tot ecranul <i class="fas fa-expand" aria-hidden="true"></i></button>
+                        </article>
+                        <article class="voting-premise-item">
+                            <div class="voting-premise voting-premise-community">
+                                <span class="voting-premise-number">Premisa 2</span>
+                                <i class="fas fa-users" aria-hidden="true"></i>
+                                <h3>Învățatul este mai ușor când se face într-o comunitate.</h3>
+                            </div>
+                            <button class="events-button" type="button" data-voting-premise="2" aria-label="Afișează premisa 2 pe tot ecranul">Pe tot ecranul <i class="fas fa-expand" aria-hidden="true"></i></button>
+                        </article>
+                        <article class="voting-premise-item">
+                            <div class="voting-premise voting-premise-homework">
+                                <span class="voting-premise-number">Premisa 3</span>
+                                <i class="fas fa-book-open" aria-hidden="true"></i>
+                                <h3>Temele sunt o unealtă necesară.</h3>
+                            </div>
+                            <button class="events-button" type="button" data-voting-premise="3" aria-label="Afișează premisa 3 pe tot ecranul">Pe tot ecranul <i class="fas fa-expand" aria-hidden="true"></i></button>
+                        </article>
+                        <article class="voting-premise-item">
+                            <div class="voting-premise voting-premise-ethics">
+                                <span class="voting-premise-number">Premisa 4</span>
+                                <i class="fas fa-balance-scale" aria-hidden="true"></i>
+                                <h3>Copiatul la teste/teme/etc. este acceptabil.</h3>
+                            </div>
+                            <button class="events-button" type="button" data-voting-premise="4" aria-label="Afișează premisa 4 pe tot ecranul">Pe tot ecranul <i class="fas fa-expand" aria-hidden="true"></i></button>
+                        </article>
+                        <article class="voting-premise-item">
+                            <div class="voting-premise voting-premise-ai">
+                                <span class="voting-premise-number">Premisa 5</span>
+                                <i class="fas fa-microchip" aria-hidden="true"></i>
+                                <h3>Utilizarea inteligenței artificiale în procesul de învățare este benefică atât pentru profesori, cât și pentru elevi.</h3>
+                            </div>
+                            <button class="events-button" type="button" data-voting-premise="5" aria-label="Afișează premisa 5 pe tot ecranul">Pe tot ecranul <i class="fas fa-expand" aria-hidden="true"></i></button>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </div>
         <div id="eventRatingStatsPage" hidden>
             <nav class="events-detail-nav" aria-label="Event navigation">
                 <a class="events-button events-back-button" id="backToVoting"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to voting</a>
@@ -169,13 +263,25 @@
         </div>
     </main>
 
-    <dialog class="voting-qr-dialog" id="votingQrDialog" aria-labelledby="votingQrTitle">
-        <div class="voting-qr-presentation" id="votingQrPresentation">
+    <dialog class="voting-presentation-dialog" id="votingPresentationDialog" aria-labelledby="votingPresentationTitle">
+        <div class="voting-brand-surface voting-presentation" id="votingPresentation">
             <header>
-                <h2 id="votingQrTitle">Scan to vote</h2>
-                <button class="events-button" type="button" id="closeVotingQr" autofocus>Exit fullscreen</button>
+                <div class="voting-presentation-heading">
+                    <img src="logoas.png" alt="Atomo Schola">
+                    <div><h2 id="votingPresentationTitle"></h2><p id="votingPresentationEvent"></p></div>
+                </div>
+                <div class="voting-presentation-nav" role="group" aria-label="Presentation controls">
+                    <button class="events-button" type="button" id="switchPresentationToTimer" hidden><i class="fas fa-stopwatch" aria-hidden="true"></i> Timer</button>
+                    <button class="events-button" type="button" id="switchPresentationToQr" hidden><i class="fas fa-qrcode" aria-hidden="true"></i> QR code</button>
+                    <button class="events-button" type="button" id="closeVotingPresentation" autofocus>Exit fullscreen</button>
+                </div>
             </header>
-            <img id="votingQrFullscreenImage" alt="QR code for the event voting page">
+            <div class="voting-presentation-body" id="votingPresentationBody"></div>
+            <div class="voting-admin-actions" id="votingPresentationActions" hidden>
+                <button class="events-button" type="button" id="togglePresentedTimer">Start</button>
+                <button class="events-button" type="button" id="resetPresentedTimer">Reset</button>
+            </div>
+            <p class="voting-admin-sr-only" id="votingPresentationAnnouncement" role="status"></p>
         </div>
     </dialog>
 

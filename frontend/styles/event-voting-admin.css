@@ -1,0 +1,278 @@
+.voting-page-links, .voting-admin-actions, .voting-timer-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.voting-brand-surface {
+    --text-primary: #f5f8ff;
+    --text-secondary: #cbd9f1;
+    color: var(--text-primary);
+    background:
+        radial-gradient(ellipse at 2% 2%, rgb(56 154 236 / 37%), transparent 58%),
+        radial-gradient(ellipse at 100% 100%, rgb(239 142 47 / 19%), transparent 48%),
+        repeating-linear-gradient(130deg, transparent 0 36px, rgb(255 255 255 / 5%) 37px 38px),
+        #101f3d;
+}
+
+.voting-admin-hero {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 3vw, 26px);
+    padding: clamp(20px, 5vw, 42px);
+    border: 1px solid #344d76;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+.voting-admin-hero h1 {
+    font-size: clamp(1.7rem, 5vw, 2.85rem);
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+
+.voting-admin-hero img, .voting-presentation-heading img {
+    flex: none;
+    width: clamp(46px, 9vw, 72px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    padding: 5px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.voting-admin-hero p, .voting-presentation-heading p { margin-top: 4px; overflow-wrap: anywhere; }
+.voting-admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.voting-admin-card {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: clamp(13px, 3vw, 22px);
+    border: 1px solid var(--event-line);
+    border-radius: 16px;
+    background: var(--event-paper);
+}
+.voting-admin-card h2 { font-size: 1.25rem; }
+.voting-stage { display: grid; place-items: center; min-width: 0; min-height: 0; }
+.voting-admin-card .voting-stage { min-height: 280px; border-radius: 12px; }
+.voting-qr-stage img {
+    display: block;
+    width: min(230px, calc(100% - 24px));
+    aspect-ratio: 1;
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: #fff;
+    border: 3px solid #fff;
+    border-radius: 9px;
+}
+
+.voting-clock {
+    --clock-color: #7edbff;
+    position: relative;
+    display: grid;
+    container-type: inline-size;
+    place-content: center;
+    justify-items: center;
+    width: min(230px, calc(100% - 24px));
+    aspect-ratio: 1;
+    isolation: isolate;
+    border-radius: 50%;
+    background: conic-gradient(var(--clock-color) calc(var(--clock-progress, 1) * 1turn), rgb(207 223 255 / 18%) 0);
+}
+
+.voting-clock::before {
+    position: absolute;
+    z-index: -1;
+    inset: 3%;
+    border-radius: inherit;
+    background: #112140;
+    content: '';
+}
+
+.voting-clock[data-state="finished"] {
+    --clock-color: #ffc078;
+    background: var(--clock-color);
+}
+.voting-clock-digits {
+    color: var(--text-primary);
+    font-size: clamp(2rem, 8vmin, 4rem);
+    font-size: min(26cqi, calc(130cqi / var(--clock-length, 5)));
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.05em;
+    line-height: 1.1;
+}
+.voting-clock-state { color: var(--clock-color); font-size: clamp(.74rem, 5cqi, 1.65rem); }
+
+.voting-timer-form { display: grid; gap: 12px; }
+.voting-timer-settings { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.voting-timer-settings label { display: grid; gap: 4px; color: var(--event-muted); font-size: .85rem; font-weight: 650; }
+.voting-timer-settings input {
+    width: 7ch;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--event-line);
+    border-radius: 8px;
+    background: var(--event-soft);
+    color: var(--event-ink);
+    font: inherit;
+}
+.voting-timer-presets [aria-pressed="true"] { border-color: var(--event-accent); background: var(--event-soft); color: var(--event-accent); }
+.voting-admin-actions button:disabled, .voting-timer-presets button:disabled { opacity: .58; cursor: not-allowed; }
+.voting-admin-content .events-button:focus-visible, .voting-presentation .events-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.voting-presentation-dialog {
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+}
+.voting-presentation {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    gap: clamp(8px, 2vmin, 22px);
+    padding: clamp(12px, 3vmin, 36px);
+}
+.voting-presentation > header, .voting-presentation-heading {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 18px);
+}
+.voting-presentation > header { justify-content: space-between; flex-wrap: wrap; }
+.voting-presentation-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.voting-presentation-heading { min-width: 0; }
+.voting-presentation-heading h2 { font-size: clamp(1.25rem, 3.8vw, 2.8rem); line-height: 1.15; }
+.voting-presentation-heading p { font-size: clamp(.8rem, 1.8vmin, 1.2rem); }
+.voting-presentation .events-button {
+    border-color: #6881ab;
+    background: #20365b;
+    color: #f5f8ff;
+}
+.voting-presentation .events-button:hover { background: #304c78; }
+.voting-presentation-body { container-type: size; min-height: 0; min-width: 0; }
+.voting-presentation-body .voting-stage { width: 100%; height: 100%; background: none; }
+.voting-presentation .voting-qr-stage img, .voting-presentation .voting-clock {
+    width: min(75vmin, 880px);
+    width: min(97cqb, 96cqi, 880px);
+}
+.voting-presentation .voting-admin-actions { justify-content: center; }
+.voting-admin-sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.voting-premises { margin-top: 30px; }
+.voting-premises > h2 { margin-bottom: 12px; font-size: clamp(1.3rem, 3vw, 1.65rem); }
+.voting-premises-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.voting-premise-item {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 10px;
+    justify-items: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--event-line);
+    border-radius: 16px;
+    background: var(--event-paper);
+}
+.voting-premise-item:last-child { grid-column: 1 / -1; }
+.voting-premise {
+    --text-primary: #f5f8ff;
+    position: relative;
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    isolation: isolate;
+    overflow: hidden;
+    gap: 10px;
+    width: 100%;
+    min-height: 166px;
+    padding: clamp(16px, 3vw, 30px);
+    border: 1px solid rgb(233 243 255 / 24%);
+    border-radius: 12px;
+    background-color: var(--premise-base);
+    background-image: linear-gradient(95deg, rgb(8 15 31 / 34%) 0 42%, transparent), var(--premise-pattern);
+}
+.voting-premise h3 {
+    max-width: 36ch;
+    font: 720 clamp(1.08rem, 2.45vw, 1.55rem)/1.27 'DM Sans', system-ui, sans-serif;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+.voting-premise-number {
+    color: var(--premise-accent);
+    font-size: .79rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+}
+.voting-premise > i {
+    position: absolute;
+    z-index: -1;
+    right: 6%;
+    bottom: 12%;
+    color: var(--premise-accent);
+    font-size: clamp(3.2rem, 11vw, 7rem);
+    opacity: .14;
+}
+.voting-premise-teaching {
+    --premise-base: #123154;
+    --premise-accent: #a0deff;
+    --premise-pattern: repeating-linear-gradient(130deg, transparent 0 23px, rgb(141 213 255 / 15%) 24px 25px),
+        radial-gradient(ellipse at 100% 30%, #2a6393, transparent 72%);
+}
+.voting-premise-community {
+    --premise-base: #123b39;
+    --premise-accent: #a3f4d0;
+    --premise-pattern: radial-gradient(circle at 75% 55%, rgb(91 241 182 / 19%) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 100% 95%, #246344, transparent 72%);
+    background-size: auto, 15px 15px, auto;
+}
+.voting-premise-homework {
+    --premise-base: #4a2d24;
+    --premise-accent: #ffd3a0;
+    --premise-pattern: repeating-linear-gradient(0deg, transparent 0 15px, rgb(255 210 145 / 16%) 16px 17px),
+        radial-gradient(ellipse at 100% 10%, #79482d, transparent 74%);
+}
+.voting-premise-ethics {
+    --premise-base: #472740;
+    --premise-accent: #ffc2de;
+    --premise-pattern: repeating-radial-gradient(circle at 87% 68%, transparent 0 19px, rgb(248 170 218 / 19%) 20px 21px),
+        radial-gradient(ellipse at 100% 100%, #743657, transparent 72%);
+}
+.voting-premise-ai {
+    --premise-base: #282950;
+    --premise-accent: #d3cbff;
+    --premise-pattern: repeating-linear-gradient(90deg, transparent 0 27px, rgb(198 183 255 / 11%) 28px 29px),
+        repeating-linear-gradient(0deg, transparent 0 27px, rgb(198 183 255 / 11%) 28px 29px),
+        radial-gradient(ellipse at 100% 10%, #48397a, transparent 74%);
+}
+.voting-presentation-body > .voting-premise {
+    justify-items: center;
+    text-align: center;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    align-content: safe center;
+    padding: clamp(14px, 6cqi, 84px);
+}
+.voting-presentation-body .voting-premise-number { display: none; }
+.voting-presentation-body .voting-premise h3 {
+    max-width: 28ch;
+    font-size: clamp(1.25rem, min(6cqi, 12cqb), 5.25rem);
+    line-height: 1.19;
+}
+.voting-presentation-body .voting-premise > i { font-size: min(28cqi, 40cqb); }
+
+@media (max-width: 670px) {
+    .voting-admin-grid, .voting-premises-grid { grid-template-columns: minmax(0, 1fr); }
+    .voting-admin-card .voting-stage { min-height: 250px; }
+}
