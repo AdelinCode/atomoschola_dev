@@ -250,7 +250,7 @@ function renderCard(r) {
         if (isCreator) {
             actions.push(`<button class="btn-join" onclick="editSubmission('${r._id}')" ${openSession ? 'disabled title="Editing is unavailable while a vote session is open."' : ''}><i class="fas fa-pen"></i> Edit submission</button>`);
         }
-        if (!isCreator && !isStaff) {
+        if (!isCreator) {
             if (inPanel)
                 actions.push(`<button class="btn-leave" onclick="togglePanel('${r._id}')"><i class="fas fa-sign-out-alt"></i> Leave Panel</button>`);
             else if (panelSize < 9)
